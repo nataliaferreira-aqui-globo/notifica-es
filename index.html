@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protótipo — Fluxo de Notificações | Aqui Ads</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              primary: '#F15A24',
+              hover: '#D94B18',
+              soft: '#FFF3EE',
+            },
+            surface: {
+              primary: '#FFFFFF',
+              subtle: '#F8FAFC',
+              muted: '#F1F5F9',
+            },
+            feedback: {
+              danger: '#DC2626',
+              dangerSoft: '#FEF2F2',
+              dangerBorder: '#FECACA',
+              warning: '#D97706',
+              warningSoft: '#FFFBEB',
+              warningBorder: '#FDE68A',
+              info: '#2563EB',
+              infoSoft: '#EFF6FF',
+              infoBorder: '#BFDBFE',
+              success: '#16A34A',
+              successSoft: '#F0FDF4',
+              successBorder: '#BBF7D0',
+              promo: '#7C3AED',
+              promoSoft: '#F5F3FF',
+              promoBorder: '#DDD6FE',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .drawer-scroll::-webkit-scrollbar { width: 6px; }
+    .drawer-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .drawer-scroll::-webkit-scrollbar-track { background: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface-primary text-slate-900 antialiased overflow-x-hidden">
+
+  <!-- APP SHELL: flex row so desktop drawer pushes/resizes main content like Andreia (Image 2) -->
+  <div id="app-shell" class="min-h-screen flex w-full">
+
+    <!-- MAIN COLUMN -->
+    <div id="main-column" class="flex-1 min-w-0 flex flex-col transition-all duration-200 ease-out">
+
+      <!-- 1. TOP SLOT (Admin Bar OR Notification Toast Stack) -->
+      <div id="top-slot" class="w-full z-30"></div>
+
+      <!-- 2. HEADER (Matches Image 1, Mobile-First) -->
+      <header class="border-b border-slate-200 bg-white px-3 sm:px-4 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3 sticky top-0 z-20">
+        <!-- Left: Logo + Media Tabs -->
+        <div class="flex items-center gap-6 min-w-0">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-xl font-bold tracking-tight text-brand-primary">Aqui</span>
+            <span class="text-xl font-normal tracking-tight text-brand-primary">ads</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block mb-3"></span>
+          </div>
+
+          <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600">
+            <span class="text-brand-primary border-b-2 border-brand-primary pb-4 pt-4 flex items-center gap-1.5 cursor-pointer">
+              <span class="w-3.5 h-3.5 rounded bg-brand-primary/15 inline-block"></span> OOH
+            </span>
+            <span class="hover:text-slate-900 cursor-pointer flex items-center gap-1.5">Digital</span>
+            <span class="hover:text-slate-900 cursor-pointer flex items-center gap-1.5">Globoplay</span>
+            <span class="hover:text-slate-900 cursor-pointer flex items-center gap-1.5">TV Globo</span>
+            <span class="hover:text-slate-900 cursor-pointer flex items-center gap-1.5">Rádio</span>
+            <span class="hover:text-slate-900 cursor-pointer flex items-center gap-1.5">Combos</span>
+          </nav>
+        </div>
+
+        <!-- Right: Cart, Settings, Notification Bell (NEW), Menu + Avatar N -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <button title="Carrinho" class="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/></svg>
+          </button>
+
+          <button title="Configurações" class="hidden sm:flex w-10 h-10 rounded-full hover:bg-slate-100 items-center justify-center text-slate-600 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </button>
+
+          <!-- NOTIFICATION TRIGGER BUTTON -->
+          <button id="bell-btn" onclick="toggleDrawer('notifications')" title="Notificações"
+            class="relative w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 transition focus:outline-none focus:ring-2 focus:ring-brand-primary/30">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+            <span id="bell-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-feedback-danger text-white text-[11px] font-bold flex items-center justify-center shadow-sm">0</span>
+          </button>
+
+          <!-- Profile pill -->
+          <div class="flex items-center gap-2 border border-slate-200 rounded-full pl-2.5 pr-1 py-1 bg-white">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+            <span class="w-7 h-7 rounded-full bg-brand-primary text-white text-xs font-bold flex items-center justify-center">N</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 3. WIREFRAME SEARCH & FILTERS (Optimized blocks, low visual noise) -->
+      <section class="px-4 lg:px-6 pt-4 pb-3 border-b border-slate-100 bg-white">
+        <div class="max-w-3xl mx-auto border border-slate-200 rounded-full p-1.5 pl-5 flex items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-6 text-xs sm:text-sm text-slate-600 truncate">
+            <div><span class="block text-[11px] font-semibold text-slate-900">Onde</span><span class="text-slate-500">Vila Olímpia, São Paulo</span></div>
+            <div class="hidden sm:block h-6 w-px bg-slate-200"></div>
+            <div class="hidden sm:block"><span class="block text-[11px] font-semibold text-slate-900">Período</span><span class="text-slate-500">2 semanas</span></div>
+            <div class="hidden sm:block h-6 w-px bg-slate-200"></div>
+            <div class="hidden sm:block"><span class="block text-[11px] font-semibold text-slate-900">Início</span><span class="text-slate-500">07/12/2026</span></div>
+          </div>
+          <div class="w-9 h-9 rounded-full bg-brand-primary flex items-center justify-center text-white shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 mt-3 overflow-x-auto pb-1 justify-start sm:justify-center">
+          <span class="px-3 py-1 rounded-full border border-slate-300 text-xs text-slate-700 whitespace-nowrap bg-white">Todos</span>
+          <span class="px-3 py-1 rounded-full border border-slate-200 text-xs text-slate-500 whitespace-nowrap bg-white">elevador comercial</span>
+          <span class="px-3 py-1 rounded-full border border-slate-200 text-xs text-slate-500 whitespace-nowrap bg-white">elevador residencial</span>
+          <span class="px-3 py-1 rounded-full border border-slate-200 text-xs text-slate-500 whitespace-nowrap bg-white">ponto de ônibus</span>
+          <span class="px-3 py-1 rounded-full border border-slate-200 text-xs text-slate-500 whitespace-nowrap bg-white">shopping</span>
+          <span class="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-medium whitespace-nowrap">mais filtros</span>
+        </div>
+      </section>
+
+      <!-- 4. WIREFRAME RESULTS GRID + MAP BLOCK -->
+      <main class="flex-1 px-4 lg:px-6 py-5 bg-surface-subtle">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Cards wireframe -->
+          <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5" id="wireframe-cards"></div>
+          <!-- Map wireframe -->
+          <div class="lg:col-span-4 hidden lg:flex flex-col rounded-2xl border border-slate-200 bg-slate-100/80 min-h-[420px] relative overflow-hidden p-4 justify-between">
+            <div class="flex justify-between items-start">
+              <span class="text-[11px] font-medium text-slate-400 bg-white/80 px-2.5 py-1 rounded-md border border-slate-200">Bloco Mapa (Mapbox)</span>
+              <div class="flex flex-col gap-1 bg-white rounded-lg border border-slate-200 p-1 text-slate-500 text-xs font-bold">
+                <span class="w-6 h-6 flex items-center justify-center">+</span>
+                <span class="w-6 h-6 flex items-center justify-center border-t border-slate-100">−</span>
+              </div>
+            </div>
+            <!-- Abstract cluster pins -->
+            <div class="relative flex-1 my-4">
+              <span class="absolute top-6 left-10 w-8 h-8 rounded-full bg-brand-primary/85 text-white text-xs font-bold flex items-center justify-center shadow">34</span>
+              <span class="absolute top-20 left-28 w-9 h-9 rounded-full bg-brand-primary/85 text-white text-xs font-bold flex items-center justify-center shadow">77</span>
+              <span class="absolute top-12 right-12 w-8 h-8 rounded-full bg-brand-primary/85 text-white text-xs font-bold flex items-center justify-center shadow">22</span>
+              <span class="absolute bottom-14 left-16 w-8 h-8 rounded-full bg-brand-primary/85 text-white text-xs font-bold flex items-center justify-center shadow">49</span>
+              <span class="absolute bottom-8 right-16 w-8 h-8 rounded-full bg-brand-primary/85 text-white text-xs font-bold flex items-center justify-center shadow">13</span>
+            </div>
+            <span class="text-[11px] text-slate-400">Área de mapa em blocos</span>
+          </div>
+        </div>
+      </main>
+
+    </div>
+
+    <!-- 5. SHARED RIGHT DRAWER (Notifications OR Andreia Assistant) -->
+    <aside id="right-drawer"
+      class="hidden fixed inset-0 z-50 md:static md:inset-auto md:z-30 md:w-[390px] lg:w-[410px] shrink-0 bg-white border-l border-slate-200 flex flex-col h-[100dvh] md:h-screen md:sticky md:top-0 shadow-2xl md:shadow-none">
+      <!-- Populated dynamically by JS -->
+    </aside>
+
+  </div>
+
+  <!-- FLOATING ANDREIA AVATAR (when drawer is closed) -->
+  <button id="andreia-fab" onclick="toggleDrawer('andreia')" title="Abrir Assistente Andreia"
+    class="fixed bottom-5 right-5 z-40 w-13 h-13 rounded-full bg-white border-2 border-brand-primary shadow-lg flex items-center justify-center hover:scale-105 transition">
+    <div class="w-11 h-11 rounded-full bg-gradient-to-br from-orange-400 to-brand-primary text-white font-bold text-sm flex items-center justify-center">A</div>
+    <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-feedback-success border-2 border-white"></span>
+  </button>
+
+  <!-- QA / BUSINESS RULES SIMULATOR BAR (Bottom-Left) -->
+  <div class="fixed bottom-4 left-4 z-40 max-w-[calc(100vw-5.5rem)]">
+    <div id="qa-panel" class="bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-700 p-3 text-xs">
+      <div class="flex items-center justify-between gap-3">
+        <span class="font-semibold text-amber-300 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          Simulador de Regras (QA)
+        </span>
+        <button onclick="toggleQaBody()" id="qa-toggle-btn" class="text-slate-300 hover:text-white underline text-[11px]">Minimizar</button>
+      </div>
+      <div id="qa-body" class="mt-2.5 flex flex-wrap gap-1.5 items-center">
+        <button onclick="toggleSim('isAdmin')" id="btn-admin" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 transition">Conta: Cliente</button>
+        <button onclick="toggleSim('within5Days')" id="btn-5days" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 transition">Início ≤ 5 dias: OFF</button>
+        <button onclick="toggleSim('compiled')" id="btn-compiled" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 transition">Modo: 1 Campanha</button>
+        <button onclick="toggleSim('mktPriority')" id="btn-mkt" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 transition">Mkt Prioritária: OFF</button>
+        <button onclick="simulatePaymentConfirmed()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-medium transition">✓ Simular Pagamento Confirmado</button>
+        <button onclick="simulateReload(false)" class="px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-medium transition">↻ Reload (dentro cooldown)</button>
+        <button onclick="simulateReload(true)" class="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-medium transition">↻ Reload (após cooldown)</button>
+        <button onclick="resetDemo()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 transition">Reset</button>
+      </div>
+      <div id="qa-feedback" class="mt-2 text-[11px] text-slate-300 hidden"></div>
+    </div>
+  </div>
+
+  <!-- ROUTE TOAST FEEDBACK (Shows simulated navigation target) -->
+  <div id="route-toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs px-4 py-2 rounded-full shadow-lg"></div>
+
+  <script>
+    // ==============================
+    // STATE & BUSINESS RULES ENGINE
+    // ==============================
+    const state = {
+      activeDrawer: null, // null | 'notifications' | 'andreia'
+      drawerFilterStatus: 'all', // 'all' | 'unread'
+      drawerFilterCategory: 'all', // 'all' | 'Pagamento' | 'Arte' | 'Promoções' | 'Informações'
+      isAdmin: false,
+      within5Days: false,
+      compiled: false,
+      mktPriority: false,
+      paymentResolved: false,
+      toastDismissedWithinCooldown: false,
+      toastIndex: 0,
+      qaMinimized: window.innerWidth < 640,
+      readIds: new Set(['art-approved', 'camp-start']),
+    };
+
+    const URGENCY_RANK = { critical: 1, high: 2, medium: 3, low: 4 };
+
+    function getPriorityLevel(n) {
+      if (n.urgency === 'critical' || n.urgency === 'high') return 'alta';
+      if (n.urgency === 'medium') return 'media';
+      return 'baixa';
+    }
+
+    function getNotifications() {
+      const list = [];
+
+      // 1. Pagamentos (removidos automaticamente se paymentResolved === true)
+      if (!state.paymentResolved) {
+        list.push({
+          id: 'pay-failed',
+          group: 'Pagamento',
+          classification: 'action',
+          urgency: 'critical',
+          title: 'Ops, pagamento não aprovado',
+          body: state.compiled
+            ? 'Tivemos um problema no pagamento de 2 campanhas. Vamos resolver juntos?'
+            : 'Não conseguimos confirmar o pagamento de "Padaria Vila". Vamos tentar outra forma?',
+          cta: state.compiled ? 'Ver anúncios' : 'Revisar pagamento',
+          route: state.compiled ? '/meus-anuncios?filtro=pagamento' : '/meus-anuncios/camp-101',
+          time: 'Hoje, 10:42',
+          showInToast: true,
+        });
+
+        const payPendingUrgency = state.within5Days ? 'critical' : 'high';
+        list.push({
+          id: 'pay-pending',
+          group: 'Pagamento',
+          classification: 'action',
+          urgency: payPendingUrgency,
+          escalated: state.within5Days,
+          title: 'Falta pouco para publicar',
+          body: state.compiled
+            ? 'Você tem 3 campanhas prontas aguardando pagamento para irem ao ar.'
+            : state.within5Days
+              ? '"Clínica Sorriso" começa em 3 dias. Conclua o pagamento para garantir sua estreia.'
+              : '"Clínica Sorriso" já está reservada! Finalize o pagamento para colocarmos no ar.',
+          cta: state.compiled ? 'Ver anúncios' : 'Concluir pagamento',
+          route: state.compiled ? '/meus-anuncios?filtro=pendente' : '/meus-anuncios/camp-102',
+          time: 'Hoje, 09:15',
+          showInToast: true,
+        });
+      }
+
+      // 2. Arte (Reprovada = Crítico | Pendente <= 5 dias = Crítico | Aprovada = Baixa)
+      list.push({
+        id: 'art-rejected',
+        group: 'Arte',
+        classification: 'action',
+        urgency: 'critical',
+        title: 'Sua arte precisa de um ajuste',
+        body: state.compiled
+          ? '2 campanhas precisam de um ajuste na arte. Veja o que mudar.'
+          : 'A arte de "Café Paulista" precisa de um retoque para ficar perfeita nas telas.',
+        cta: state.compiled ? 'Ver anúncios' : 'Ajustar arte',
+        route: state.compiled ? '/meus-anuncios?filtro=arte' : '/meus-anuncios/camp-103',
+        time: 'Ontem, 17:30',
+        showInToast: true,
+      });
+
+      if (state.within5Days) {
+        list.push({
+          id: 'art-pending',
+          group: 'Arte',
+          classification: 'action',
+          urgency: 'critical',
+          escalated: true,
+          title: 'Falta a arte para estrear',
+          body: state.compiled
+            ? '2 campanhas começam logo e ainda precisam da arte. Vamos enviar?'
+            : '"Studio Fit" começa em 4 dias! Envie sua arte para revisarmos a tempo.',
+          cta: state.compiled ? 'Ver anúncios' : 'Enviar arte',
+          route: state.compiled ? '/meus-anuncios?filtro=arte-pendente' : '/meus-anuncios/camp-104',
+          time: 'Hoje, 08:00',
+          showInToast: true,
+        });
+      }
+
+      list.push({
+        id: 'art-approved',
+        group: 'Arte',
+        classification: 'info',
+        urgency: 'low',
+        title: 'Tudo certo com sua arte!',
+        body: state.compiled
+          ? 'Suas 2 artes foram aprovadas e já estão prontas para as telas.'
+          : 'Boa notícia: a arte de "Bistrô Jardim" foi aprovada e estreia em 07/12.',
+        cta: state.compiled ? 'Ver anúncios' : 'Ver campanha',
+        route: state.compiled ? '/meus-anuncios' : '/meus-anuncios/camp-105',
+        time: 'Ontem, 14:10',
+        showInToast: false,
+      });
+
+      // 3. Informações de Campanha (Início em 3 dias & Fim próximo + Renovação)
+      list.push({
+        id: 'camp-start',
+        group: 'Informações',
+        classification: 'info',
+        urgency: 'medium',
+        title: 'Sua marca vai para a rua!',
+        body: state.compiled
+          ? '2 campanhas suas começam em 3 dias. Tudo pronto para a estreia.'
+          : 'Faltam 3 dias! "Ótica Central" está confirmada e começa em 07/12.',
+        cta: state.compiled ? 'Ver anúncios' : 'Ver detalhes',
+        route: state.compiled ? '/meus-anuncios' : '/meus-anuncios/camp-106',
+        time: '02/12, 11:00',
+        showInToast: false,
+      });
+
+      list.push({
+        id: 'camp-renew',
+        group: 'Informações',
+        classification: 'action',
+        urgency: 'medium',
+        title: 'Que tal continuar no ar?',
+        body: state.compiled
+          ? '2 campanhas estão perto do fim. Renove com os mesmos pontos.'
+          : '"Pet Shop Moema" termina em 3 dias. Quer renovar e manter sua presença no bairro?',
+        cta: state.compiled ? 'Ver anúncios' : 'Renovar agora',
+        route: state.compiled ? '/meus-anuncios?filtro=renovacao' : '/meus-anuncios/camp-107/renovar',
+        time: 'Hoje, 08:30',
+        showInToast: false,
+      });
+
+      // 4. Promoções / Marketing (Módulo configurável com flag Prioritária)
+      list.push({
+        id: 'mkt-promo',
+        group: 'Promoções',
+        classification: 'info',
+        urgency: state.mktPriority ? 'high' : 'low',
+        isMarketing: true,
+        isPrioritaria: state.mktPriority,
+        title: state.mktPriority ? 'Campanha sazonal com 15% OFF' : 'Oportunidade para sua marca',
+        body: 'Preparamos 15% OFF com o cupom NATAL15 até 15/12 para sua próxima ação no bairro.',
+        cta: 'Aproveitar cupom',
+        route: '/checkout?cupom=NATAL15',
+        time: 'Hoje, 07:00',
+        showInToast: state.mktPriority,
+      });
+
+      // Sort by urgency: Critical -> High -> Medium -> Low
+      return list.sort((a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency]);
+    }
+
+    // ==============================
+    // DESIGN TOKENS HELPERS
+    // ==============================
+    function getUrgencyStyle(n) {
+      if (n.isMarketing && !n.isPrioritaria) {
+        return {
+          badge: 'Informativa',
+          badgeClass: 'bg-feedback-promoSoft text-feedback-promo border border-feedback-promoBorder',
+          toastBg: 'bg-feedback-promoSoft border-feedback-promoBorder text-slate-900',
+          borderLeft: 'border-l-4 border-l-feedback-promo',
+          iconColor: 'text-feedback-promo',
+          ctaClass: 'bg-feedback-promo hover:bg-purple-700 text-white',
+          icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>`
+        };
+      }
+      switch (n.urgency) {
+        case 'critical':
+          return {
+            badge: n.escalated ? 'Crítico • ≤ 5 dias' : 'Crítico',
+            badgeClass: 'bg-feedback-dangerSoft text-feedback-danger border border-feedback-dangerBorder',
+            toastBg: 'bg-feedback-dangerSoft border-feedback-dangerBorder text-slate-900',
+            borderLeft: 'border-l-4 border-l-feedback-danger',
+            iconColor: 'text-feedback-danger',
+            ctaClass: 'bg-feedback-danger hover:bg-red-700 text-white',
+            icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>`
+          };
+        case 'high':
+          return {
+            badge: n.isPrioritaria ? 'Prioritária (Mkt)' : 'Alta',
+            badgeClass: 'bg-feedback-warningSoft text-feedback-warning border border-feedback-warningBorder',
+            toastBg: 'bg-feedback-warningSoft border-feedback-warningBorder text-slate-900',
+            borderLeft: 'border-l-4 border-l-feedback-warning',
+            iconColor: 'text-feedback-warning',
+            ctaClass: 'bg-slate-900 hover:bg-slate-800 text-white',
+            icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+          };
+        case 'medium':
+          return {
+            badge: 'Média',
+            badgeClass: 'bg-feedback-infoSoft text-feedback-info border border-feedback-infoBorder',
+            toastBg: 'bg-feedback-infoSoft border-feedback-infoBorder text-slate-900',
+            borderLeft: 'border-l-4 border-l-feedback-info',
+            iconColor: 'text-feedback-info',
+            ctaClass: 'bg-slate-900 hover:bg-slate-800 text-white',
+            icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>`
+          };
+        default:
+          return {
+            badge: 'Baixa',
+            badgeClass: 'bg-feedback-successSoft text-feedback-success border border-feedback-successBorder',
+            toastBg: 'bg-feedback-successSoft border-feedback-successBorder text-slate-900',
+            borderLeft: 'border-l-4 border-l-feedback-success',
+            iconColor: 'text-feedback-success',
+            ctaClass: 'bg-white hover:bg-slate-100 text-slate-800 border border-slate-300',
+            icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+          };
+      }
+    }
+
+    // ==============================
+    // RENDER TOP SLOT (ADMIN OR TOAST)
+    // ==============================
+    function renderTopSlot() {
+      const container = document.getElementById('top-slot');
+      const all = getNotifications();
+
+      // Regra 1: Conta admin não recebe toast
+      if (state.isAdmin) {
+        container.innerHTML = `
+          <div class="bg-[#FFF4D6] border-b border-amber-200 px-4 lg:px-6 py-2 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-900">
+              <span class="text-amber-600">⚠</span>
+              <span>Você efetuou login com uma conta administradora.</span>
+            </div>
+            <button class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-medium shrink-0">Acessar conta</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Regra 2: Cooldown ativo após clicar no X
+      if (state.toastDismissedWithinCooldown) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const toastItems = all.filter(n => n.showInToast);
+      if (toastItems.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      if (state.toastIndex >= toastItems.length) state.toastIndex = 0;
+      if (state.toastIndex < 0) state.toastIndex = toastItems.length - 1;
+
+      const current = toastItems[state.toastIndex];
+      const total = toastItems.length;
+      const isCrit = current.urgency === 'critical';
+
+      // Google Ads-inspired top bar: soft tinted background + solid high-contrast CTA on right
+      const barBg = isCrit
+        ? 'bg-[#FCE8E6] border-b border-[#F5C2BE] text-slate-900'
+        : 'bg-[#FEF7E0] border-b border-amber-200 text-slate-900';
+
+      const iconColor = isCrit ? 'text-[#C5221F]' : 'text-amber-700';
+      const linkColor = isCrit ? 'text-[#C5221F] hover:text-[#991B1B]' : 'text-amber-800 hover:text-amber-950';
+      const ctaBtnClass = isCrit
+        ? 'bg-[#C5221F] hover:bg-[#A51B18] text-white'
+        : 'bg-slate-900 hover:bg-slate-800 text-white';
+
+      container.innerHTML = `
+        <div class="${barBg} px-3.5 sm:px-5 py-2.5 md:py-2">
+          <!-- MOBILE CONTAINER (< md): 3 blocos estruturados (Header -> Body -> Actions) -->
+          <div class="flex flex-col gap-2 md:hidden">
+            <!-- Container 1: Ícone + Título + Paginação -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="${iconColor} shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                </span>
+                <strong class="text-[13px] font-semibold text-slate-900 truncate">${current.title}</strong>
+              </div>
+              ${total > 1 ? `
+                <div class="flex items-center gap-1 text-[11px] font-semibold text-slate-700 shrink-0 bg-white/70 border border-black/10 rounded-full px-1.5 py-0.5 select-none">
+                  <button onclick="stepToast(-1)" title="Anterior" class="w-5 h-5 rounded-full hover:bg-black/5 flex items-center justify-center">‹</button>
+                  <span class="tabular-nums px-0.5">${state.toastIndex + 1}/${total}</span>
+                  <button onclick="stepToast(1)" title="Próxima" class="w-5 h-5 rounded-full hover:bg-black/5 flex items-center justify-center">›</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Container 2: Mensagem alinhada à esquerda (sem recuo quebrado) -->
+            <p class="text-xs leading-relaxed text-slate-700 line-clamp-2">
+              ${current.body}
+            </p>
+
+            <!-- Container 3: Barra de ações com divisor sutil -->
+            <div class="flex items-center justify-between gap-3 pt-2 border-t ${isCrit ? 'border-red-200/70' : 'border-amber-200/80'}">
+              <div class="flex items-center gap-4">
+                <button onclick="dismissToast()" class="text-xs font-medium ${linkColor} hover:underline py-1">
+                  Ocultar
+                </button>
+                <button onclick="openDrawer('notifications')" class="text-xs font-medium ${linkColor} hover:underline py-1">
+                  Ver todas
+                </button>
+              </div>
+              <button onclick="handleAction('${current.id}', '${current.route}')"
+                class="px-4 py-1.5 rounded-full text-xs font-semibold shadow-sm transition whitespace-nowrap ${ctaBtnClass}">
+                ${current.cta}
+              </button>
+            </div>
+          </div>
+
+          <!-- DESKTOP CONTAINER (md+): Barra única estilo Google Ads -->
+          <div class="hidden md:flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              ${total > 1 ? `
+                <div class="flex items-center gap-1 text-xs font-medium text-slate-700 shrink-0 select-none">
+                  <button onclick="stepToast(-1)" title="Anterior" class="w-6 h-6 rounded hover:bg-black/5 flex items-center justify-center text-slate-600">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                  </button>
+                  <span class="tabular-nums text-[11px] font-semibold">${state.toastIndex + 1} / ${total}</span>
+                  <button onclick="stepToast(1)" title="Próxima" class="w-6 h-6 rounded hover:bg-black/5 flex items-center justify-center text-slate-600">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                  </button>
+                </div>
+              ` : ''}
+
+              <span class="${iconColor} shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+              </span>
+
+              <p class="text-[13px] leading-snug text-slate-800 truncate min-w-0">
+                <strong class="font-semibold text-slate-900">${current.title}</strong>
+                <span class="text-slate-500 mx-1">—</span>
+                <span>${current.body}</span>
+              </p>
+            </div>
+
+            <div class="flex items-center gap-4 shrink-0">
+              <button onclick="dismissToast()" class="text-xs font-medium ${linkColor} hover:underline whitespace-nowrap">
+                Ocultar
+              </button>
+              <button onclick="openDrawer('notifications')" class="text-xs font-medium ${linkColor} hover:underline whitespace-nowrap">
+                Ver todas
+              </button>
+              <button onclick="handleAction('${current.id}', '${current.route}')"
+                class="px-4 py-1.5 rounded-full text-xs font-semibold shadow-sm transition whitespace-nowrap ${ctaBtnClass}">
+                ${current.cta}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==============================
+    // RENDER BELL BADGE
+    // ==============================
+    function renderBellBadge() {
+      const all = getNotifications();
+      const unreadCount = all.filter(n => !state.readIds.has(n.id)).length;
+      const badge = document.getElementById('bell-badge');
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // ==============================
+    // RENDER RIGHT DRAWER (NOTIFICATIONS OR ANDREIA)
+    // ==============================
+    function renderDrawer() {
+      const drawer = document.getElementById('right-drawer');
+      const fab = document.getElementById('andreia-fab');
+
+      if (!state.activeDrawer) {
+        drawer.classList.add('hidden');
+        fab.classList.remove('hidden');
+        return;
+      }
+
+      drawer.classList.remove('hidden');
+      fab.classList.add('hidden');
+
+      if (state.activeDrawer === 'andreia') {
+        drawer.innerHTML = `
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="relative w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-brand-primary text-white font-bold flex items-center justify-center">
+                A
+                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-feedback-success border-2 border-white"></span>
+              </div>
+              <div>
+                <h2 class="text-sm font-semibold text-slate-900">Andreia</h2>
+                <p class="text-xs text-slate-500">Assistente do Aqui ads</p>
+              </div>
+            </div>
+            <button onclick="closeDrawer()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
+          </div>
+          <div class="flex-1 p-4 flex flex-col justify-end gap-2 bg-slate-50/40">
+            <div class="self-end px-4 py-2 rounded-full border border-brand-primary/40 text-brand-primary text-xs font-medium bg-white">Quero montar minha campanha ↵</div>
+            <div class="self-end px-4 py-2 rounded-full border border-brand-primary/40 text-brand-primary text-xs font-medium bg-white">Me ajuda a escolher as telas ↵</div>
+          </div>
+          <div class="p-3 border-t border-slate-200">
+            <div class="border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-400 flex justify-between items-center">
+              <span>Como posso ajudar você hoje?</span>
+              <span class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">↑</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // NOTIFICATIONS DRAWER (Image 2 + Image 3 Visual Spec)
+      const all = getNotifications();
+      const unreadTotal = all.filter(n => !state.readIds.has(n.id)).length;
+
+      // Status filter first (Todas vs Não lidas)
+      const byStatus = all.filter(n => state.drawerFilterStatus === 'unread' ? !state.readIds.has(n.id) : true);
+
+      // Counts for Category tabs (Pagamento, Arte, Promoções, Informações)
+      const countPag = byStatus.filter(n => n.group === 'Pagamento').length;
+      const countArte = byStatus.filter(n => n.group === 'Arte').length;
+      const countPromo = byStatus.filter(n => n.group === 'Promoções').length;
+      const countInfo = byStatus.filter(n => n.group === 'Informações').length;
+
+      const filtered = byStatus.filter(n => {
+        if (state.drawerFilterCategory === 'all') return true;
+        return n.group === state.drawerFilterCategory;
+      });
+
+      // Split into "Requer atenção" (prioritárias: Alta) and "Outras notificações" (demais: Média/Baixa)
+      const attentionItems = filtered.filter(n => getPriorityLevel(n) === 'alta');
+      const otherItems = filtered.filter(n => getPriorityLevel(n) !== 'alta');
+
+      const priorityMeta = {
+        alta: {
+          label: 'Prioridade: Alta',
+          pill: 'bg-red-50 text-red-700 border border-red-200',
+          iconBg: 'bg-red-100 text-red-600',
+        },
+        media: {
+          label: 'Prioridade: Média',
+          pill: 'bg-amber-50 text-amber-700 border border-amber-200',
+          iconBg: 'bg-amber-100 text-amber-600',
+        },
+        baixa: {
+          label: 'Prioridade: Baixa',
+          pill: 'bg-slate-100 text-slate-600 border border-slate-200',
+          iconBg: 'bg-emerald-100 text-emerald-600',
+        },
+      };
+
+      drawer.innerHTML = `
+        <!-- Header (Responsive Mobile-First: stacks cleanly on 360px, single-row on sm+) -->
+        <div class="px-3.5 sm:px-4 py-3 border-b border-slate-200 bg-white space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">Notificações</h2>
+            <button onclick="closeDrawer()" title="Fechar painel"
+              class="sm:hidden w-9 h-9 -mr-1 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <div class="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200/80 text-xs font-medium">
+              <button onclick="setStatusFilter('all')"
+                class="px-3 py-1.5 sm:py-1 rounded-[10px] transition ${state.drawerFilterStatus === 'all' ? 'bg-white text-brand-primary font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                Todas
+              </button>
+              <button onclick="setStatusFilter('unread')"
+                class="px-3 py-1.5 sm:py-1 rounded-[10px] flex items-center gap-1.5 transition ${state.drawerFilterStatus === 'unread' ? 'bg-white text-brand-primary font-semibold shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                <span>Não lidas</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-brand-soft text-brand-primary text-[11px] font-bold leading-none">${unreadTotal}</span>
+              </button>
+            </div>
+
+            ${unreadTotal > 0 ? `<button onclick="markAllRead()" class="sm:hidden text-xs font-medium text-brand-primary hover:underline whitespace-nowrap">Marcar lidas</button>` : ''}
+
+            <button onclick="closeDrawer()" title="Fechar painel"
+              class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-100 items-center justify-center text-slate-400 hover:text-slate-800 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Tabs Slider (Meta Ads style + smooth ‹ › slider controls) -->
+        <div class="relative border-b border-slate-200 bg-white shrink-0 flex items-center">
+          <button onclick="scrollCategories(-140)" title="Categorias anteriores"
+            class="px-1.5 py-2.5 text-slate-400 hover:text-slate-800 bg-gradient-to-r from-white via-white to-transparent z-10 shrink-0 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+          </button>
+
+          <div id="cat-slider" class="flex-1 flex items-center gap-3.5 text-xs font-medium overflow-x-auto no-scrollbar scroll-smooth px-1">
+            ${[
+              ['all', 'Todas', byStatus.length],
+              ['Pagamento', 'Pagamento', countPag],
+              ['Arte', 'Arte', countArte],
+              ['Promoções', 'Promoções', countPromo],
+              ['Informações', 'Informações', countInfo],
+            ].map(([key, label, count]) => {
+              const active = state.drawerFilterCategory === key;
+              return `
+                <button onclick="setCategoryFilter('${key}')"
+                  class="py-2.5 border-b-2 flex items-center gap-1.5 whitespace-nowrap shrink-0 transition ${active ? 'border-brand-primary text-brand-primary font-semibold' : 'border-transparent text-slate-600 hover:text-slate-900'}">
+                  <span>${label}</span>
+                  <span class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold leading-none ${active ? 'bg-brand-soft text-brand-primary' : 'bg-slate-100 text-slate-600'}">${count}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <button onclick="scrollCategories(140)" title="Próximas categorias"
+            class="px-1.5 py-2.5 text-slate-400 hover:text-slate-800 bg-gradient-to-l from-white via-white to-transparent z-10 shrink-0 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+          </button>
+        </div>
+
+        <!-- Notification List grouped into "Requer atenção" & "Outras notificações" -->
+        <div class="flex-1 overflow-y-auto drawer-scroll bg-white">
+          ${filtered.length === 0 ? `
+            <div class="py-16 px-4 text-center">
+              <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <p class="text-sm font-semibold text-slate-800">Nenhuma notificação por aqui</p>
+              <p class="text-xs text-slate-500 mt-1">Tudo em dia nesta categoria.</p>
+            </div>
+          ` : `
+            ${attentionItems.length > 0 ? `
+              <section class="bg-[#FFF8F6] border-b border-slate-200">
+                <div class="px-3.5 sm:px-4 pt-3 pb-1.5 flex items-center justify-between">
+                  <h3 class="text-xs font-bold text-slate-800 tracking-tight">Requer atenção</h3>
+                  <span class="text-[11px] font-semibold text-red-700">${attentionItems.length}</span>
+                </div>
+                <div class="divide-y divide-red-100/80">
+                  ${attentionItems.map(item => renderDrawerItem(item, true)).join('')}
+                </div>
+              </section>
+            ` : ''}
+
+            ${otherItems.length > 0 ? `
+              <section class="bg-white">
+                <div class="px-3.5 sm:px-4 pt-3 pb-1.5 flex items-center justify-between border-b border-slate-100">
+                  <h3 class="text-xs font-bold text-slate-700 tracking-tight">Outras notificações</h3>
+                  <span class="text-[11px] font-medium text-slate-400">${otherItems.length}</span>
+                </div>
+                <div class="divide-y divide-slate-100">
+                  ${otherItems.map(item => renderDrawerItem(item, false)).join('')}
+                </div>
+              </section>
+            ` : ''}
+          `}
+        </div>
+      `;
+
+      function renderDrawerItem(item, isAttention) {
+        const st = getUrgencyStyle(item);
+        const pLevel = getPriorityLevel(item);
+        const pMeta = priorityMeta[pLevel];
+        const isRead = state.readIds.has(item.id);
+        return `
+          <article onclick="toggleRead('${item.id}')"
+            class="group px-3.5 sm:px-4 py-3.5 transition cursor-pointer ${isAttention ? 'hover:bg-[#FFEFE9]' : 'hover:bg-[#FFF6F2]'}">
+            <div class="flex items-start gap-2.5 sm:gap-3">
+              <!-- Icon with integrated unread dot -->
+              <div class="relative shrink-0 mt-0.5">
+                <div class="w-8 h-8 rounded-full ${pMeta.iconBg} flex items-center justify-center">
+                  ${st.icon}
+                </div>
+                ${!isRead ? `<span class="absolute -top-0.5 -left-0.5 w-2.5 h-2.5 rounded-full bg-brand-primary ring-2 ring-white" title="Não lida"></span>` : ''}
+              </div>
+
+              <!-- Content -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <h4 class="text-[13px] leading-snug ${isRead ? 'font-medium text-slate-700' : 'font-semibold text-slate-900'}">
+                    ${item.title}
+                  </h4>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span class="hidden sm:inline text-[11px] text-slate-400 whitespace-nowrap">${item.time}</span>
+                    <button onclick="event.stopPropagation(); toggleRead('${item.id}')"
+                      title="${isRead ? 'Marcar como não lida' : 'Marcar como lida'}"
+                      class="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 w-6 h-6 rounded-full hover:bg-black/5 flex items-center justify-center ${isRead ? 'text-brand-primary' : 'text-slate-400 hover:text-brand-primary'} transition">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.body}</p>
+
+                <div class="mt-3">
+                  <button onclick="event.stopPropagation(); handleAction('${item.id}', '${item.route}')"
+                    class="w-full sm:w-auto justify-center px-4 py-2 sm:py-1.5 rounded-full text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5 ${
+                      pLevel === 'alta'
+                        ? 'bg-[#C5221F] hover:bg-[#A51B18] text-white'
+                        : pLevel === 'media'
+                          ? 'bg-slate-900 hover:bg-slate-800 text-white'
+                          : 'bg-brand-primary hover:bg-brand-hover text-white'
+                    }">
+                    <span>${item.cta}</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                  </button>
+                  <span class="block sm:hidden text-[11px] text-slate-400 mt-2">${item.time}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+    }
+
+    // ==============================
+    // WIREFRAME CARDS GENERATOR
+    // ==============================
+    function renderWireframeCards() {
+      const container = document.getElementById('wireframe-cards');
+      const items = [
+        { name: 'VN Alvorada 1217', price: 'R$ 264,96' },
+        { name: 'The World Hotels', price: 'R$ 264,96' },
+        { name: 'Solar Vila Olímpia', price: 'R$ 264,96' },
+        { name: 'Edifício Paulista', price: 'R$ 310,00' },
+        { name: 'Shopping Vila Olímpia', price: 'R$ 490,00' },
+        { name: 'Condomínio Faria Lima', price: 'R$ 289,90' },
+      ];
+      container.innerHTML = items.map(it => `
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden p-3 flex flex-col justify-between gap-3">
+          <div>
+            <div class="h-24 rounded-xl bg-slate-100 flex items-center justify-center text-[11px] text-slate-400">Bloco Imagem</div>
+            <div class="mt-2.5 font-semibold text-sm text-slate-800">${it.name}</div>
+            <div class="h-2.5 w-3/4 bg-slate-100 rounded mt-1.5"></div>
+            <div class="flex gap-3 mt-3">
+              <div class="h-5 w-12 bg-slate-100 rounded"></div>
+              <div class="h-5 w-10 bg-slate-100 rounded"></div>
+              <div class="h-5 w-10 bg-slate-100 rounded"></div>
+            </div>
+          </div>
+          <div class="pt-1">
+            <div class="text-sm font-bold text-slate-900 mb-2">${it.price} <span class="text-[11px] font-normal text-slate-400">/ 2 semanas</span></div>
+            <div class="w-full py-1.5 rounded-lg border border-emerald-500/60 text-emerald-600 text-xs font-medium text-center">adicionar ponto</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==============================
+    // INTERACTIONS & QA ACTIONS
+    // ==============================
+    function toggleDrawer(target) {
+      state.activeDrawer = state.activeDrawer === target ? null : target;
+      renderDrawer();
+    }
+    function openDrawer(target) {
+      state.activeDrawer = target;
+      renderDrawer();
+    }
+    function closeDrawer() {
+      state.activeDrawer = null;
+      renderDrawer();
+    }
+    function setStatusFilter(status) {
+      state.drawerFilterStatus = status;
+      renderDrawer();
+    }
+    function setCategoryFilter(cat) {
+      state.drawerFilterCategory = cat;
+      renderDrawer();
+    }
+    function scrollCategories(delta) {
+      const el = document.getElementById('cat-slider');
+      if (el) el.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+    function toggleRead(id) {
+      if (state.readIds.has(id)) state.readIds.delete(id);
+      else state.readIds.add(id);
+      renderAll();
+    }
+    function markAllRead() {
+      getNotifications().forEach(n => state.readIds.add(n.id));
+      renderAll();
+    }
+    function stepToast(delta) {
+      state.toastIndex += delta;
+      renderTopSlot();
+    }
+    function dismissToast() {
+      state.toastDismissedWithinCooldown = true;
+      state.toastIndex = 0;
+      showQaFeedback('Toast ocultado. Cooldown ativo: reloads dentro da janela X não reexibem o toast.');
+      renderTopSlot();
+    }
+    function handleAction(id, route) {
+      state.readIds.add(id);
+      renderAll();
+      const rt = document.getElementById('route-toast');
+      rt.textContent = `Navegação simulada → ${route}`;
+      rt.classList.remove('hidden');
+      setTimeout(() => rt.classList.add('hidden'), 2600);
+    }
+
+    // QA Simulator Controls
+    function toggleSim(key) {
+      state[key] = !state[key];
+      updateQaButtons();
+      renderAll();
+    }
+    function simulatePaymentConfirmed() {
+      state.paymentResolved = true;
+      showQaFeedback('Retorno do backend: pagamentos confirmados! Notificações de pagamento removidas.');
+      renderAll();
+    }
+    function simulateReload(afterCooldown) {
+      if (afterCooldown) {
+        state.toastDismissedWithinCooldown = false;
+        showQaFeedback('Reload após janela X: pendências críticas voltam ao toast no topo.');
+      } else {
+        showQaFeedback(state.toastDismissedWithinCooldown
+          ? 'Reload dentro do cooldown X: toast continua oculto, disponível apenas no sino.'
+          : 'Reload realizado (nenhum cooldown ativo).');
+      }
+      renderTopSlot();
+    }
+    function resetDemo() {
+      state.isAdmin = false;
+      state.within5Days = false;
+      state.compiled = false;
+      state.mktPriority = false;
+      state.paymentResolved = false;
+      state.toastDismissedWithinCooldown = false;
+      state.toastIndex = 0;
+      state.readIds = new Set(['art-approved', 'camp-start']);
+      state.drawerFilterStatus = 'all';
+      state.drawerFilterCategory = 'all';
+      updateQaButtons();
+      showQaFeedback('Estado inicial restaurado.');
+      renderAll();
+    }
+    function toggleQaBody() {
+      state.qaMinimized = !state.qaMinimized;
+      document.getElementById('qa-body').classList.toggle('hidden', state.qaMinimized);
+      document.getElementById('qa-toggle-btn').textContent = state.qaMinimized ? 'Expandir' : 'Minimizar';
+    }
+    function showQaFeedback(msg) {
+      const el = document.getElementById('qa-feedback');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function updateQaButtons() {
+      document.getElementById('btn-admin').textContent = `Conta: ${state.isAdmin ? 'Admin' : 'Cliente'}`;
+      document.getElementById('btn-admin').className = `px-2.5 py-1 rounded-lg border transition ${state.isAdmin ? 'bg-amber-500 text-slate-950 border-amber-400 font-semibold' : 'bg-slate-800 hover:bg-slate-700 border-slate-600'}`;
+
+      document.getElementById('btn-5days').textContent = `Início ≤ 5 dias: ${state.within5Days ? 'ON' : 'OFF'}`;
+      document.getElementById('btn-5days').className = `px-2.5 py-1 rounded-lg border transition ${state.within5Days ? 'bg-red-600 text-white border-red-500 font-semibold' : 'bg-slate-800 hover:bg-slate-700 border-slate-600'}`;
+
+      document.getElementById('btn-compiled').textContent = `Modo: ${state.compiled ? 'Compiladas (2+)' : '1 Campanha'}`;
+      document.getElementById('btn-compiled').className = `px-2.5 py-1 rounded-lg border transition ${state.compiled ? 'bg-brand-primary text-white border-brand-primary font-semibold' : 'bg-slate-800 hover:bg-slate-700 border-slate-600'}`;
+
+      document.getElementById('btn-mkt').textContent = `Mkt Prioritária: ${state.mktPriority ? 'ON' : 'OFF'}`;
+      document.getElementById('btn-mkt').className = `px-2.5 py-1 rounded-lg border transition ${state.mktPriority ? 'bg-purple-600 text-white border-purple-500 font-semibold' : 'bg-slate-800 hover:bg-slate-700 border-slate-600'}`;
+    }
+
+    function renderAll() {
+      renderTopSlot();
+      renderBellBadge();
+      renderDrawer();
+    }
+
+    // Init
+    document.getElementById('qa-body').classList.toggle('hidden', state.qaMinimized);
+    document.getElementById('qa-toggle-btn').textContent = state.qaMinimized ? 'Expandir' : 'Minimizar';
+    renderWireframeCards();
+    updateQaButtons();
+    renderAll();
+  </script>
+</body>
+</html>
