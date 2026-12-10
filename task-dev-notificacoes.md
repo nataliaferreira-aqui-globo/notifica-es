@@ -84,7 +84,8 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
 
 ### 2.3 Aba Lateral (Drawer)
 - **Header:** Título `Notificações` + toggle segmentado `Todas | Não lidas [N]` + `Marcar lidas` + `✕`.
-- **Slider de Categorias:** `Todas`, `Pagamento`, `Arte`, `Promoções`, `Informações` com setas `‹ ›` e scroll horizontal suave.
+- **Slider de Categorias (Dinâmico & Ordenado):** as abas são criadas apenas conforme a necessidade (categorias com `count > 0`) e exibidas nesta ordem fixa de prioridade: **`Todas`** → **`Pagamento`** → **`Arte`** → **`Informações`** *(inclui avisos de campanha e notificações de Marketing/Promoções)*.
+- **Botão `Ver todas` (Toast):** abre diretamente a aba lateral de notificações na mesma tela.
 - **Seções:**
   - `Requer atenção` (fundo `#F4F4F5`): itens de prioridade alta/crítica.
   - `Outras notificações` (fundo `#FFFFFF`): demais avisos informativos/médios/baixos.
@@ -125,7 +126,7 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
   "button_name": "<nome visível ou identificador do botão>",
   "action_description": "<descrição clara da ação executada>",
   "surface": "top_toast | side_drawer | header",
-  "notification_category": "Pagamento | Arte | Promoções | Informações",
+  "notification_category": "Pagamento | Arte | Informações",
   "notification_urgency": "critical | high | medium | low",
   "is_compiled": false,
   "campaign_count": 1,

@@ -357,10 +357,10 @@
         showInToast: true,
       });
 
-      // 4. Promoções / Marketing (Módulo configurável com flag Prioritária)
+      // 4. Informações / Marketing (Módulo configurável com flag Prioritária — agrupado na categoria Informações)
       list.push({
         id: 'mkt-promo',
-        group: 'Promoções',
+        group: 'Informações',
         classification: 'info',
         urgency: state.mktPriority ? 'high' : 'low',
         isMarketing: true,
@@ -638,11 +638,22 @@
       // Status filter first (Todas vs Não lidas)
       const byStatus = all.filter(n => state.drawerFilterStatus === 'unread' ? !state.readIds.has(n.id) : true);
 
-      // Counts for Category tabs (Pagamento, Arte, Promoções, Informações)
+      // Counts for dynamic ordered Category tabs (Pagamento, Arte, Informações — only shown if count > 0)
       const countPag = byStatus.filter(n => n.group === 'Pagamento').length;
       const countArte = byStatus.filter(n => n.group === 'Arte').length;
-      const countPromo = byStatus.filter(n => n.group === 'Promoções').length;
       const countInfo = byStatus.filter(n => n.group === 'Informações').length;
+
+      const dynamicCategories = [
+        ['all', 'Todas', byStatus.length],
+        ...(countPag > 0 ? [['Pagamento', 'Pagamento', countPag]] : []),
+        ...(countArte > 0 ? [['Arte', 'Arte', countArte]] : []),
+        ...(countInfo > 0 ? [['Informações', 'Informações', countInfo]] : []),
+      ];
+
+      // Fallback if active category becomes empty after payment resolution
+      if (state.drawerFilterCategory !== 'all' && !dynamicCategories.some(([k]) => k === state.drawerFilterCategory)) {
+        state.drawerFilterCategory = 'all';
+      }
 
       const filtered = byStatus.filter(n => {
         if (state.drawerFilterCategory === 'all') return true;
@@ -713,13 +724,7 @@
           </button>
 
           <div id="cat-slider" class="flex-1 flex items-center gap-3.5 text-xs font-medium overflow-x-auto no-scrollbar scroll-smooth px-1">
-            ${[
-              ['all', 'Todas', byStatus.length],
-              ['Pagamento', 'Pagamento', countPag],
-              ['Arte', 'Arte', countArte],
-              ['Promoções', 'Promoções', countPromo],
-              ['Informações', 'Informações', countInfo],
-            ].map(([key, label, count]) => {
+            ${dynamicCategories.map(([key, label, count]) => {
               const active = state.drawerFilterCategory === key;
               return `
                 <button onclick="setCategoryFilter('${key}')"
