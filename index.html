@@ -265,10 +265,10 @@
           escalated: state.within5Days,
           title: 'Falta pouco para sua campanha ir ao ar',
           body: state.compiled
-            ? 'Você tem 3 campanhas aguardando pagamento para ganharem destaque.'
+            ? 'Você tem 3 campanhas aguardando pagamento para iniciarem.'
             : state.within5Days
               ? '"Clínica Sorriso" começa em 3 dias! Conclua o pagamento para ir ao ar.'
-              : 'Finalize o pagamento de "Clínica Sorriso" para sua campanha ganhar destaque.',
+              : 'Finalize o pagamento de "Clínica Sorriso" para sua campanha iniciar.',
           cta: state.compiled ? 'Ir para Meus Anúncios' : 'Concluir pagamento',
           route: state.compiled ? '/meus-anuncios?filtro=pendente' : '/meus-anuncios/camp-102',
           time: 'Hoje, 09:15',
