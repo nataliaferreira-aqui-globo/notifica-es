@@ -491,7 +491,7 @@
                 <span class="${iconColor} shrink-0">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
                 </span>
-                <strong class="text-[13px] font-semibold text-slate-900 truncate">${current.title}</strong>
+                <strong class="text-[13px] font-semibold text-slate-900 leading-snug break-words">${current.title}</strong>
               </div>
               ${total > 1 ? `
                 <div class="flex items-center gap-1 text-[11px] font-semibold text-slate-700 shrink-0 bg-white/70 border border-black/10 rounded-full px-1.5 py-0.5 select-none">
@@ -502,8 +502,8 @@
               ` : ''}
             </div>
 
-            <!-- Container 2: Mensagem alinhada à esquerda (sem recuo quebrado) -->
-            <p class="text-xs leading-relaxed text-slate-700 line-clamp-2">
+            <!-- Container 2: Mensagem alinhada à esquerda com quebra natural -->
+            <p class="text-xs leading-relaxed text-slate-700 break-words">
               ${current.body}
             </p>
 
@@ -543,7 +543,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
               </span>
 
-              <p class="text-[13px] leading-snug text-slate-800 truncate min-w-0">
+              <p class="text-[13px] leading-snug text-slate-800 min-w-0 break-words">
                 <strong class="font-semibold text-slate-900">${current.title}</strong>
                 <span class="text-slate-500 mx-1">—</span>
                 <span>${current.body}</span>
