@@ -638,22 +638,17 @@
       // Status filter first (Todas vs Não lidas)
       const byStatus = all.filter(n => state.drawerFilterStatus === 'unread' ? !state.readIds.has(n.id) : true);
 
-      // Counts for dynamic ordered Category tabs (Pagamento, Arte, Informações — only shown if count > 0)
+      // Categorias fixas e ordenadas (nunca excluídas quando zeradas; novas categorias como "Parceiros" podem ser adicionadas futuramente)
       const countPag = byStatus.filter(n => n.group === 'Pagamento').length;
       const countArte = byStatus.filter(n => n.group === 'Arte').length;
       const countInfo = byStatus.filter(n => n.group === 'Informações').length;
 
       const dynamicCategories = [
         ['all', 'Todas', byStatus.length],
-        ...(countPag > 0 ? [['Pagamento', 'Pagamento', countPag]] : []),
-        ...(countArte > 0 ? [['Arte', 'Arte', countArte]] : []),
-        ...(countInfo > 0 ? [['Informações', 'Informações', countInfo]] : []),
+        ['Pagamento', 'Pagamento', countPag],
+        ['Arte', 'Arte', countArte],
+        ['Informações', 'Informações', countInfo],
       ];
-
-      // Fallback if active category becomes empty after payment resolution
-      if (state.drawerFilterCategory !== 'all' && !dynamicCategories.some(([k]) => k === state.drawerFilterCategory)) {
-        state.drawerFilterCategory = 'all';
-      }
 
       const filtered = byStatus.filter(n => {
         if (state.drawerFilterCategory === 'all') return true;
@@ -803,14 +798,7 @@
                   <h4 class="text-xs leading-snug ${isRead ? 'font-medium text-[#3F3F46]' : 'font-semibold text-[#18181B]'}">
                     ${item.title}
                   </h4>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <span class="hidden lg:inline text-[11px] text-[#71717A] whitespace-nowrap">${item.time}</span>
-                    <button onclick="event.stopPropagation(); toggleRead('${item.id}')"
-                      title="${isRead ? 'Marcar como não lida' : 'Marcar como lida'}"
-                      class="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 w-6 h-6 rounded-lg hover:bg-black/5 flex items-center justify-center ${isRead ? 'text-brand-primary' : 'text-[#71717A] hover:text-brand-primary'} transition">
-                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                    </button>
-                  </div>
+                  <span class="hidden lg:inline text-[11px] text-[#71717A] whitespace-nowrap shrink-0">${item.time}</span>
                 </div>
 
                 <p class="text-xs text-[#3F3F46] mt-1 leading-relaxed">${item.body}</p>
@@ -895,8 +883,7 @@
       if (el) el.scrollBy({ left: delta, behavior: 'smooth' });
     }
     function toggleRead(id) {
-      if (state.readIds.has(id)) state.readIds.delete(id);
-      else state.readIds.add(id);
+      state.readIds.add(id);
       renderAll();
     }
     function markAllRead() {

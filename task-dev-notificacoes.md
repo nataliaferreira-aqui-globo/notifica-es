@@ -84,13 +84,14 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
 
 ### 2.3 Aba Lateral (Drawer)
 - **Header:** Título `Notificações` + toggle segmentado `Todas | Não lidas [N]` + `Marcar lidas` + `✕`.
-- **Slider de Categorias (Dinâmico & Ordenado):** as abas são criadas apenas conforme a necessidade (categorias com `count > 0`) e exibidas nesta ordem fixa de prioridade: **`Todas`** → **`Pagamento`** → **`Arte`** → **`Informações`** *(inclui avisos de campanha e notificações de Marketing/Promoções)*.
+- **Slider de Categorias (Ordenado & Extensível):** as categorias **não** são ocultadas/excluídas quando zeradas (`0`); permanecem visíveis na ordem: **`Todas`** → **`Pagamento`** → **`Arte`** → **`Informações`** *(inclui Marketing)*. Novas categorias (ex.: `Parceiros`) serão adicionadas sob demanda quando novas notificações forem criadas.
+- **Leitura & Sem Exclusão:** ao clicar na notificação ou no CTA, ela já passa automaticamente para `lida` (sem botão `✓` individual e **sem** botão de excluir/apagar notificações lidas no momento).
 - **Botão `Ver todas` (Toast):** abre diretamente a aba lateral de notificações na mesma tela.
 - **Seções:**
   - `Requer atenção` (fundo `#F4F4F5`): itens de prioridade alta/crítica.
   - `Outras notificações` (fundo `#FFFFFF`): demais avisos informativos/médios/baixos.
 - **Hierarquia de Botões:** apenas o **1º item visível** usa botão sólido `#18181B`; os demais usam botão secundário branco (`#D4D4D8`) com `:hover` ficando `#18181B` (no mobile, apenas o 1º fica `#18181B`).
-- **Mobile & Tablet (`< 1024px`):** data posicionada **abaixo do botão** de ação e botão `✓` de leitura sempre visível (sem depender de hover).
+- **Mobile & Tablet (`< 1024px`):** data posicionada **abaixo do botão** de ação.
 
 ### 2.4 Direcionamentos dos Botões (Para onde o usuário vai ao clicar)
 
@@ -147,7 +148,7 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
 | **Aba Lateral** | `Todas` / `Não lidas` | `Filtrar notificações por status de leitura` | `filter_value` |
 | **Aba Lateral** | `<Categoria>` *(ex: `Pagamento`)* | `Filtrar notificações por categoria` | `filter_value` |
 | **Aba Lateral** | `Marcar lidas` | `Marcar todas as notificações como lidas` | `unread_count` |
-| **Aba Lateral** | `Check de leitura` | `Alternar status de leitura individual da notificação` | `new_status` (`read` \| `unread`), `notification_category` |
+| **Aba Lateral** | `Card da notificação` | `Marcar notificação como lida ao clicar no card` | `new_status` (`read`), `notification_category` |
 | **Aba Lateral** | `<CTA dinâmico>` *(ex: `Renovar agora`)* | `Clicar no botão de ação da notificação na aba lateral` | `notification_category`, `is_compiled`, `campaign_id`, `target_route` |
 | **Aba Lateral** | `Fechar aba lateral` | `Fechar aba lateral de notificações` | — |
 
