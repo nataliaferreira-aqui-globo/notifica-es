@@ -248,8 +248,8 @@
           urgency: 'critical',
           title: 'Falha na validação do pagamento',
           body: state.compiled
-            ? 'Não se preocupe: revise os dados de 2 campanhas para irem às telas.'
-            : 'Não se preocupe: revise os dados de "Padaria Vila" para ela ir às telas.',
+            ? 'Não se preocupe: revise os dados de 2 campanhas para elas começarem.'
+            : 'Não se preocupe: revise os dados de "Padaria Vila" para sua campanha começar.',
           cta: state.compiled ? 'Ir para Meus Anúncios' : 'Revisar pagamento',
           route: state.compiled ? '/meus-anuncios?filtro=pagamento' : '/meus-anuncios/camp-101',
           time: 'Hoje, 10:42',
@@ -263,7 +263,7 @@
           classification: 'action',
           urgency: payPendingUrgency,
           escalated: state.within5Days,
-          title: 'Falta pouco para ir às telas',
+          title: 'Falta pouco para sua campanha ir ao ar',
           body: state.compiled
             ? 'Você tem 3 campanhas aguardando pagamento para começarem a brilhar.'
             : state.within5Days
@@ -284,8 +284,8 @@
         urgency: 'critical',
         title: 'Sua arte precisa de um ajuste',
         body: state.compiled
-          ? '2 campanhas precisam de ajuste na arte para seguirem para as telas.'
-          : 'Ajuste o arquivo de "Café Paulista" para aprovarmos e ir às telas.',
+          ? '2 campanhas precisam de ajuste na arte para seguirem ao ar.'
+          : 'Ajuste o arquivo de "Café Paulista" para aprovarmos e ir ao ar.',
         cta: state.compiled ? 'Ir para Meus Anúncios' : 'Ajustar arte',
         route: state.compiled ? '/meus-anuncios?filtro=arte' : '/meus-anuncios/camp-103',
         time: 'Ontem, 17:30',
@@ -317,7 +317,7 @@
         urgency: 'low',
         title: 'Boas notícias: arte aprovada',
         body: state.compiled
-          ? 'Suas 2 artes foram aprovadas e já estão prontas para as telas.'
+          ? 'Suas 2 artes foram aprovadas e já estão prontas para ir ao ar.'
           : 'Tudo certo com "Bistrô Jardim"! Sua campanha vai ao ar em 07/12.',
         cta: state.compiled ? 'Ir para Meus Anúncios' : 'Ver campanha',
         route: state.compiled ? '/meus-anuncios' : '/meus-anuncios/camp-105',
@@ -331,10 +331,10 @@
         group: 'Informações',
         classification: 'info',
         urgency: 'medium',
-        title: 'Sua campanha vai às telas',
+        title: 'Sua campanha vai ao ar',
         body: state.compiled
           ? '2 campanhas suas começam em 3 dias. Tudo pronto para irem ao ar.'
-          : '"Ótica Central" começa em 3 dias nos pontos onde seus clientes passam.',
+          : '"Ótica Central" começa em 3 dias. Tudo pronto para ir ao ar!',
         cta: state.compiled ? 'Ir para Meus Anúncios' : 'Acompanhar',
         route: state.compiled ? '/meus-anuncios' : '/meus-anuncios/camp-106',
         time: '02/12, 11:00',

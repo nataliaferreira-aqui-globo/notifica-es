@@ -33,9 +33,9 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
 - **Começo de campanha (Pré-condição + Contagem Regressiva Diária):**
   - **Trava de coerência:** **SÓ dispara/aparece** se `pagamento === aprovado` **E** `arte === aprovada`. Se houver pendência de pagamento ou arte, não exibir "começo de campanha" (evita contradição com os alertas de pendência).
   - **Atualização diária:** começa **3 dias antes** e atualiza a cada dia até o início:
-    - `-3 dias`: `"[Nome da campanha]" começa em 3 dias nos pontos onde seus clientes passam.`
-    - `-2 dias`: `"[Nome da campanha]" começa em 2 dias nos pontos onde seus clientes passam.`
-    - `-1 dia`: `"[Nome da campanha]" começa amanhã nos pontos onde seus clientes passam.`
+    - `-3 dias`: `"[Nome da campanha]" começa em 3 dias. Tudo pronto para ir ao ar!`
+    - `-2 dias`: `"[Nome da campanha]" começa em 2 dias. Tudo pronto para ir ao ar!`
+    - `-1 dia`: `"[Nome da campanha]" começa amanhã. Tudo pronto para ir ao ar!`
     - `0 dias / imediato`: `Boas notícias: "[Nome da campanha]" vai ao ar hoje!`
 - **Fim próximo + Renovação:** job diário dispara **3 dias antes do fim da campanha** (`end_date - 3 dias`).
   - **Regra de exibição (estímulo de venda):** entra como **crítica no Toast** (`show_in_toast = true`), mas na aba lateral permanece em **`Outras notificações`** (não entra em `Requer atenção`).
@@ -47,7 +47,7 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
 ### 1.3 Edge Cases Obrigatórios (Back-end)
 1. **Começo de campanha imediato (`days_to_start < 3` ou retroativo):**
    - *SE* o comercial aprovar uma campanha para começar **amanhã, hoje ou que já deveria ter começado** (`start_date <= hoje + 2 dias`), *ENTÃO* disparar a notificação de início **imediatamente no evento de aprovação** (sem esperar o cron de 3 dias antes), com copy dinâmica:
-     - Amanhã (`days_to_start === 1`): `"[Nome da campanha]" vai ao ar amanhã nos pontos onde seus clientes passam.`
+     - Amanhã (`days_to_start === 1`): `"[Nome da campanha]" vai ao ar amanhã. Tudo pronto para começar!`
      - Hoje / imediato (`days_to_start <= 0`): `Boas notícias: "[Nome da campanha]" já está indo ao ar!`
 2. **Pagamento + Arte aprovados (independente da janela de datas):**
    - *SE* `pagamento === aprovado` **E** `arte === aprovada`, *ENTÃO* exibir a confirmação (`Tudo certo com "[Nome da campanha]"! Sua campanha vai ao ar em [DD/MM].`) **imediatamente na aba lateral**, mesmo que a campanha esteja fora das janelas de 3/5/7 dias (ex.: início daqui a 20 dias).
