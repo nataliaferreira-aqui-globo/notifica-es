@@ -60,14 +60,14 @@ Estrutura: **O que aconteceu (com empatia) → Próximo passo simples e objetivo
 
 | Cenário | Título | Copy Individual (`1 campanha`) | Copy Compilada (`2+ campanhas`) | Botão (`1` / `2+`) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Pagamento não aprovado** | `Ops, pagamento não aprovado` | `Não conseguimos confirmar o pagamento de "[Nome]". Vamos tentar outra forma?` | `Tivemos um problema no pagamento de [N] campanhas. Vamos resolver juntos?` | `Revisar pagamento` / `Ver anúncios` |
-| **Pagamento pendente** | `Falta pouco para publicar` | `"[Nome]" já está reservada! Finalize o pagamento para colocarmos no ar.` *(se `≤ 5 dias`: `"[Nome]" começa em [X] dias. Conclua o pagamento para garantir sua estreia.`)* | `Você tem [N] campanhas prontas aguardando pagamento para irem ao ar.` | `Concluir pagamento` / `Ver anúncios` |
-| **Arte reprovada** | `Sua arte precisa de um ajuste` | `A arte de "[Nome]" precisa de um retoque para ficar perfeita nas telas.` | `[N] campanhas precisam de um ajuste na arte. Veja o que mudar.` | `Ajustar arte` / `Ver anúncios` |
-| **Arte pendente (`≤ 5 dias`)** | `Falta a arte para estrear` | `"[Nome]" começa em [X] dias! Envie sua arte para revisarmos a tempo.` | `[N] campanhas começam logo e ainda precisam da arte. Vamos enviar?` | `Enviar arte` / `Ver anúncios` |
-| **Arte aprovada** | `Tudo certo com sua arte!` | `Boa notícia: a arte de "[Nome]" foi aprovada e estreia em [DD/MM].` | `Suas [N] artes foram aprovadas e já estão prontas para as telas.` | `Ver campanha` / `Ver anúncios` |
-| **Começo de campanha (`3 dias`)** | `Sua marca vai para a rua!` | `Faltam 3 dias! "[Nome]" está confirmada e começa em [DD/MM].` | `[N] campanhas suas começam em 3 dias. Tudo pronto para a estreia.` | `Ver detalhes` / `Ver anúncios` |
-| **Fim próximo + Renovação** | `Que tal continuar no ar?` | `"[Nome]" termina em [X] dias. Quer renovar e manter sua presença no bairro?` | `[N] campanhas estão perto do fim. Renove com os mesmos pontos.` | `Renovar agora` / `Ver anúncios` |
-| **Marketing** | `[Título acolhedor do Mkt]` | `[Ex: Preparamos [X]% OFF com o cupom [CUPOM] até [DD/MM] para sua próxima ação.]` | — *(sempre única)* | `Aproveitar cupom` / `Ver oferta` |
+| **Pagamento não aprovado** | `Falha na validação do pagamento` | `Não se preocupe: revise os dados de "[Nome]" para ela ir às telas.` | `Não se preocupe: revise os dados de [N] campanhas para irem às telas.` | `Revisar pagamento` / `Ir para Meus Anúncios` |
+| **Pagamento pendente** | `Falta pouco para ir às telas` | `Finalize o pagamento de "[Nome]" para ativar sua campanha.` *(se `≤ 5 dias`: `"[Nome]" começa em [X] dias! Conclua o pagamento para estrear.`)* | `Você tem [N] campanhas aguardando pagamento para começarem a brilhar.` | `Concluir pagamento` / `Ir para Meus Anúncios` |
+| **Arte reprovada** | `Sua arte precisa de um ajuste` | `Ajuste o arquivo de "[Nome]" para aprovarmos e ir às telas.` | `[N] campanhas precisam de ajuste na arte para seguirem para as telas.` | `Ajustar arte` / `Ir para Meus Anúncios` |
+| **Arte pendente (`≤ 5 dias`)** | `Estamos aguardando sua arte` | `"[Nome]" começa em [X] dias. Envie seu arquivo para aprovarmos a tempo.` | `[N] campanhas começam logo. Envie as artes para aprovarmos a tempo.` | `Enviar arte` / `Ir para Meus Anúncios` |
+| **Arte aprovada** | `Boas notícias: arte aprovada` | `Tudo certo com "[Nome]"! Sua campanha estreia nas telas em [DD/MM].` | `Suas [N] artes foram aprovadas e já estão prontas para as telas.` | `Ver campanha` / `Ir para Meus Anúncios` |
+| **Começo de campanha (`3 dias`)** | `Falta pouco para ir ao ar` | `"[Nome]" começa em 3 dias nos pontos onde seus clientes passam.` | `[N] campanhas suas começam em 3 dias. Tudo pronto para estrear.` | `Acompanhar` / `Ir para Meus Anúncios` |
+| **Fim próximo + Renovação** | `Mantenha sua marca nas telas` | `"[Nome]" termina em [X] dias. Renove e siga visível no bairro.` | `[N] campanhas estão perto do fim. Renove para seguir nos mesmos pontos.` | `Renovar agora` / `Ir para Meus Anúncios` |
+| **Marketing** | `Condição especial para sua marca` | `Use o cupom [CUPOM] até [DD/MM] e garanta [X]% OFF na sua próxima ação.` | — *(sempre única)* | `Aproveitar cupom` / `Ver oferta` |
 
 ---
 

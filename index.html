@@ -246,11 +246,11 @@
           group: 'Pagamento',
           classification: 'action',
           urgency: 'critical',
-          title: 'Ops, pagamento não aprovado',
+          title: 'Falha na validação do pagamento',
           body: state.compiled
-            ? 'Tivemos um problema no pagamento de 2 campanhas. Vamos resolver juntos?'
-            : 'Não conseguimos confirmar o pagamento de "Padaria Vila". Vamos tentar outra forma?',
-          cta: state.compiled ? 'Ver anúncios' : 'Revisar pagamento',
+            ? 'Não se preocupe: revise os dados de 2 campanhas para irem às telas.'
+            : 'Não se preocupe: revise os dados de "Padaria Vila" para ela ir às telas.',
+          cta: state.compiled ? 'Ir para Meus Anúncios' : 'Revisar pagamento',
           route: state.compiled ? '/meus-anuncios?filtro=pagamento' : '/meus-anuncios/camp-101',
           time: 'Hoje, 10:42',
           showInToast: true,
@@ -263,13 +263,13 @@
           classification: 'action',
           urgency: payPendingUrgency,
           escalated: state.within5Days,
-          title: 'Falta pouco para publicar',
+          title: 'Falta pouco para ir às telas',
           body: state.compiled
-            ? 'Você tem 3 campanhas prontas aguardando pagamento para irem ao ar.'
+            ? 'Você tem 3 campanhas aguardando pagamento para começarem a brilhar.'
             : state.within5Days
-              ? '"Clínica Sorriso" começa em 3 dias. Conclua o pagamento para garantir sua estreia.'
-              : '"Clínica Sorriso" já está reservada! Finalize o pagamento para colocarmos no ar.',
-          cta: state.compiled ? 'Ver anúncios' : 'Concluir pagamento',
+              ? '"Clínica Sorriso" começa em 3 dias! Conclua o pagamento para estrear.'
+              : 'Finalize o pagamento de "Clínica Sorriso" para ativar sua campanha.',
+          cta: state.compiled ? 'Ir para Meus Anúncios' : 'Concluir pagamento',
           route: state.compiled ? '/meus-anuncios?filtro=pendente' : '/meus-anuncios/camp-102',
           time: 'Hoje, 09:15',
           showInToast: true,
@@ -284,9 +284,9 @@
         urgency: 'critical',
         title: 'Sua arte precisa de um ajuste',
         body: state.compiled
-          ? '2 campanhas precisam de um ajuste na arte. Veja o que mudar.'
-          : 'A arte de "Café Paulista" precisa de um retoque para ficar perfeita nas telas.',
-        cta: state.compiled ? 'Ver anúncios' : 'Ajustar arte',
+          ? '2 campanhas precisam de ajuste na arte para seguirem para as telas.'
+          : 'Ajuste o arquivo de "Café Paulista" para aprovarmos e ir às telas.',
+        cta: state.compiled ? 'Ir para Meus Anúncios' : 'Ajustar arte',
         route: state.compiled ? '/meus-anuncios?filtro=arte' : '/meus-anuncios/camp-103',
         time: 'Ontem, 17:30',
         showInToast: true,
@@ -299,11 +299,11 @@
           classification: 'action',
           urgency: 'critical',
           escalated: true,
-          title: 'Falta a arte para estrear',
+          title: 'Estamos aguardando sua arte',
           body: state.compiled
-            ? '2 campanhas começam logo e ainda precisam da arte. Vamos enviar?'
-            : '"Studio Fit" começa em 4 dias! Envie sua arte para revisarmos a tempo.',
-          cta: state.compiled ? 'Ver anúncios' : 'Enviar arte',
+            ? '2 campanhas começam logo. Envie as artes para aprovarmos a tempo.'
+            : '"Studio Fit" começa em 4 dias. Envie seu arquivo para aprovarmos a tempo.',
+          cta: state.compiled ? 'Ir para Meus Anúncios' : 'Enviar arte',
           route: state.compiled ? '/meus-anuncios?filtro=arte-pendente' : '/meus-anuncios/camp-104',
           time: 'Hoje, 08:00',
           showInToast: true,
@@ -315,11 +315,11 @@
         group: 'Arte',
         classification: 'info',
         urgency: 'low',
-        title: 'Tudo certo com sua arte!',
+        title: 'Boas notícias: arte aprovada',
         body: state.compiled
           ? 'Suas 2 artes foram aprovadas e já estão prontas para as telas.'
-          : 'Boa notícia: a arte de "Bistrô Jardim" foi aprovada e estreia em 07/12.',
-        cta: state.compiled ? 'Ver anúncios' : 'Ver campanha',
+          : 'Tudo certo com "Bistrô Jardim"! Sua campanha estreia nas telas em 07/12.',
+        cta: state.compiled ? 'Ir para Meus Anúncios' : 'Ver campanha',
         route: state.compiled ? '/meus-anuncios' : '/meus-anuncios/camp-105',
         time: 'Ontem, 14:10',
         showInToast: false,
@@ -331,11 +331,11 @@
         group: 'Informações',
         classification: 'info',
         urgency: 'medium',
-        title: 'Sua marca vai para a rua!',
+        title: 'Falta pouco para ir ao ar',
         body: state.compiled
-          ? '2 campanhas suas começam em 3 dias. Tudo pronto para a estreia.'
-          : 'Faltam 3 dias! "Ótica Central" está confirmada e começa em 07/12.',
-        cta: state.compiled ? 'Ver anúncios' : 'Ver detalhes',
+          ? '2 campanhas suas começam em 3 dias. Tudo pronto para estrear.'
+          : '"Ótica Central" começa em 3 dias nos pontos onde seus clientes passam.',
+        cta: state.compiled ? 'Ir para Meus Anúncios' : 'Acompanhar',
         route: state.compiled ? '/meus-anuncios' : '/meus-anuncios/camp-106',
         time: '02/12, 11:00',
         showInToast: false,
@@ -346,11 +346,11 @@
         group: 'Informações',
         classification: 'action',
         urgency: 'medium',
-        title: 'Que tal continuar no ar?',
+        title: 'Mantenha sua marca nas telas',
         body: state.compiled
-          ? '2 campanhas estão perto do fim. Renove com os mesmos pontos.'
-          : '"Pet Shop Moema" termina em 3 dias. Quer renovar e manter sua presença no bairro?',
-        cta: state.compiled ? 'Ver anúncios' : 'Renovar agora',
+          ? '2 campanhas estão perto do fim. Renove para seguir nos mesmos pontos.'
+          : '"Pet Shop Moema" termina em 3 dias. Renove e siga visível no bairro.',
+        cta: state.compiled ? 'Ir para Meus Anúncios' : 'Renovar agora',
         route: state.compiled ? '/meus-anuncios?filtro=renovacao' : '/meus-anuncios/camp-107/renovar',
         time: 'Hoje, 08:30',
         showInToast: false,
@@ -364,8 +364,8 @@
         urgency: state.mktPriority ? 'high' : 'low',
         isMarketing: true,
         isPrioritaria: state.mktPriority,
-        title: state.mktPriority ? 'Campanha sazonal com 15% OFF' : 'Oportunidade para sua marca',
-        body: 'Preparamos 15% OFF com o cupom NATAL15 até 15/12 para sua próxima ação no bairro.',
+        title: state.mktPriority ? 'Campanha sazonal com 15% OFF' : 'Condição especial para sua marca',
+        body: 'Use o cupom NATAL15 até 15/12 e garanta 15% OFF na sua próxima ação.',
         cta: 'Aproveitar cupom',
         route: '/checkout?cupom=NATAL15',
         time: 'Hoje, 07:00',
