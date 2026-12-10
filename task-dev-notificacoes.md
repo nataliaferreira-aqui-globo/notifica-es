@@ -30,7 +30,13 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
   - *Escalonamento:* qualquer pagamento pendente com `days_to_start <= 5` sobe para **Crítico** (topo do toast).
 - **Arte reprovada:** disparo imediato via webhook (`creative.rejected`) → **Crítico** (entra no toast).
 - **Arte pendente:** dispara **7 dias antes** do início da campanha (escala para **Crítico** se `days_to_start <= 5`).
-- **Começo de campanha:** dispara **3 dias antes** do início (`days_to_start === 3`).
+- **Começo de campanha (Pré-condição + Contagem Regressiva Diária):**
+  - **Trava de coerência:** **SÓ dispara/aparece** se `pagamento === aprovado` **E** `arte === aprovada`. Se houver pendência de pagamento ou arte, não exibir "começo de campanha" (evita contradição com os alertas de pendência).
+  - **Atualização diária:** começa **3 dias antes** e atualiza a cada dia até o início:
+    - `-3 dias`: `"[Nome da campanha]" começa em 3 dias nos pontos onde seus clientes passam.`
+    - `-2 dias`: `"[Nome da campanha]" começa em 2 dias nos pontos onde seus clientes passam.`
+    - `-1 dia`: `"[Nome da campanha]" começa amanhã nos pontos onde seus clientes passam.`
+    - `0 dias / imediato`: `Boas notícias: "[Nome da campanha]" vai ao ar hoje!`
 - **Fim próximo + Renovação:** job diário (`end_date - X dias`) → apenas aba lateral.
 - **Promoções (Módulo de Marketing):**
   - Entidade configurável (`title`, `body`, `cta_label`, `cta_url`, `starts_at`, `ends_at`, `prioritaria: boolean`).
