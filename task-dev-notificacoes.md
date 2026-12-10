@@ -119,38 +119,31 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
 
 ## 4. Tagueamento / Analytics (Evento Único `click_button`)
 
-> **Trava de Governança:** Não criar novos nomes de eventos. Utilizar **exclusivamente** o evento existente **`click_button`**, diferenciando cada interação pelas propriedades abaixo.
+> **Trava de Governança:** Não criar novos nomes de eventos nem propriedades extras fora das 3 listadas abaixo. Utilizar **exclusivamente** o evento existente **`click_button`**, mantendo **todas as demais propriedades atuais** do `click_button` na plataforma (`button_name`, `action_description`, etc.) e adicionando **apenas** estas 3 propriedades novas:
 
-### Propriedades Padrão do `click_button`
 ```json
 {
-  "button_name": "<nome visível ou identificador do botão>",
-  "action_description": "<descrição clara da ação executada>",
   "surface": "top_toast | side_drawer | header",
   "notification_category": "Pagamento | Arte | Informações",
-  "notification_urgency": "critical | high | medium | low",
-  "is_compiled": false,
-  "campaign_count": 1,
-  "campaign_id": "camp-101",
-  "target_route": "/meus-anuncios/camp-101"
+  "notification_urgency": "critical | high | medium | low"
 }
 ```
-*(Em cliques globais como sininho, filtros, fechar ou marcar todas como lidas, omitir os campos específicos de campanha).*
+*(Em cliques globais sem notificação específica — como sininho, filtros, fechar ou marcar lidas — enviar apenas `surface`, mantendo as demais propriedades padrão atuais de `click_button`).*
 
 ### Mapa de Disparos `click_button`
-| Origem | `button_name` | `action_description` | Propriedades extras |
+| Origem (`surface`) | Botão (`button_name` / ação padrão) | `notification_category` | `notification_urgency` |
 | :--- | :--- | :--- | :--- |
-| **Header** | `Sino de notificações` | `Abrir ou alternar aba lateral de notificações` | `unread_count` |
-| **Toast** | `Paginação anterior / próxima` | `Navegar entre notificações prioritárias no toast` | `toast_index`, `toast_total` |
-| **Toast** | `Ver todas` | `Abrir aba lateral de notificações via toast` | `toast_total` |
-| **Toast** | `<CTA dinâmico>` *(ex: `Revisar pagamento`)* | `Clicar no botão de ação da notificação no toast` | `notification_category`, `is_compiled`, `campaign_id`, `target_route` |
-| **Toast** | `Fechar` | `Fechar toast e iniciar janela de cooldown` | `notification_category`, `toast_index` |
-| **Aba Lateral** | `Todas` / `Não lidas` | `Filtrar notificações por status de leitura` | `filter_value` |
-| **Aba Lateral** | `<Categoria>` *(ex: `Pagamento`)* | `Filtrar notificações por categoria` | `filter_value` |
-| **Aba Lateral** | `Marcar lidas` | `Marcar todas as notificações como lidas` | `unread_count` |
-| **Aba Lateral** | `Card da notificação` | `Marcar notificação como lida ao clicar no card` | `new_status` (`read`), `notification_category` |
-| **Aba Lateral** | `<CTA dinâmico>` *(ex: `Renovar agora`)* | `Clicar no botão de ação da notificação na aba lateral` | `notification_category`, `is_compiled`, `campaign_id`, `target_route` |
-| **Aba Lateral** | `Fechar aba lateral` | `Fechar aba lateral de notificações` | — |
+| `header` | `Sino de notificações` (abrir/alternar aba lateral) | — | — |
+| `top_toast` | `Paginação anterior / próxima` | `<categoria atual>` | `<urgência atual>` |
+| `top_toast` | `Ver todas` (abrir aba lateral) | `<categoria atual>` | `<urgência atual>` |
+| `top_toast` | `<CTA dinâmico>` *(ex: `Revisar pagamento`)* | `Pagamento \| Arte \| Informações` | `critical \| high \| medium \| low` |
+| `top_toast` | `Fechar` (ocultar toast / cooldown) | `<categoria atual>` | `<urgência atual>` |
+| `side_drawer` | `Todas` / `Não lidas` | — | — |
+| `side_drawer` | `<Categoria>` *(ex: `Pagamento`, `Arte`, `Informações`)* | `<categoria selecionada>` | — |
+| `side_drawer` | `Marcar lidas` | — | — |
+| `side_drawer` | `Card da notificação` (leitura) | `Pagamento \| Arte \| Informações` | `critical \| high \| medium \| low` |
+| `side_drawer` | `<CTA dinâmico>` *(ex: `Renovar agora`)* | `Pagamento \| Arte \| Informações` | `critical \| high \| medium \| low` |
+| `side_drawer` | `Fechar aba lateral` | — | — |
 
 ---
 
