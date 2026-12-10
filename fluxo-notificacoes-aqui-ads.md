@@ -60,6 +60,7 @@ Estrutura: **O que aconteceu (com empatia) → Próximo passo simples e objetivo
 - **Título:** máx. `28–32 caracteres` (2 a 5 palavras)
 - **Corpo:** máx. `80–90 caracteres` (até 2 linhas no mobile)
 - **Botão (CTA):** máx. `18–22 caracteres` (verbo + objeto)
+- **Variável `[Nome da campanha]`:** refere-se sempre ao **nome da campanha** (`campaign_name`), nunca ao nome da pessoa/usuário.
 
 | Cenário | Título | Copy Individual (`1 campanha`) | Copy Compilada (`2+ campanhas`) | Botão (`1` / `2+`) |
 | :--- | :--- | :--- | :--- | :--- |
