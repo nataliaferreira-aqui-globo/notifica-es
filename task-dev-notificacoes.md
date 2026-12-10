@@ -91,6 +91,20 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
 - **Hierarquia de Botões:** apenas o **1º item visível** usa botão sólido `#18181B`; os demais usam botão secundário branco (`#D4D4D8`) com `:hover` ficando `#18181B` (no mobile, apenas o 1º fica `#18181B`).
 - **Mobile & Tablet (`< 1024px`):** data posicionada **abaixo do botão** de ação e botão `✓` de leitura sempre visível (sem depender de hover).
 
+### 2.4 Direcionamentos dos Botões (Para onde o usuário vai ao clicar)
+
+| Cenário | Botão (`1 campanha`) → Destino | Botão (`2+ campanhas`) → Destino |
+| :--- | :--- | :--- |
+| **Pagamento não aprovado** | `Revisar pagamento` → Detalhamento da campanha (`/meus-anuncios/:id?acao=pagamento`) | `Ir para Meus Anúncios` → Meus Anúncios (`/meus-anuncios?filtro=pagamento_nao_aprovado`) |
+| **Pagamento pendente** | `Concluir pagamento` → Detalhamento da campanha (`/meus-anuncios/:id?acao=pagamento`) | `Ir para Meus Anúncios` → Meus Anúncios (`/meus-anuncios?filtro=pagamento_pendente`) |
+| **Arte reprovada** | `Ajustar arte` → Detalhamento da campanha (`/meus-anuncios/:id?acao=arte`) | `Ir para Meus Anúncios` → Meus Anúncios (`/meus-anuncios?filtro=arte_reprovada`) |
+| **Arte pendente** | `Enviar arte` → Detalhamento da campanha (`/meus-anuncios/:id?acao=arte`) | `Ir para Meus Anúncios` → Meus Anúncios (`/meus-anuncios?filtro=arte_pendente`) |
+| **Arte aprovada** | `Ver campanha` → Detalhamento da campanha (`/meus-anuncios/:id`) | `Ir para Meus Anúncios` → Meus Anúncios (`/meus-anuncios`) |
+| **Começo de campanha** | `Acompanhar` → Detalhamento da campanha (`/meus-anuncios/:id`) | `Ir para Meus Anúncios` → Meus Anúncios (`/meus-anuncios`) |
+| **Fim próximo + Renovação** | `Renovar agora` → Fluxo de renovação da campanha (`/meus-anuncios/:id/renovar` ou detalhe) | `Ir para Meus Anúncios` → Meus Anúncios (`/meus-anuncios?filtro=renovacao`) |
+| **Promoções (Marketing)** | `Aproveitar cupom` → `cta_url` configurada pelo Marketing (ex.: `/resultados?cupom=...`) | — *(sempre única)* |
+| **Toast → `Ver todas`** | Abre a **Aba Lateral de Notificações** na mesma tela (sem sair da página atual) | — |
+
 ---
 
 ## 3. Fallbacks & Resiliência
