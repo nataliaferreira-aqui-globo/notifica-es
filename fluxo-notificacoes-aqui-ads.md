@@ -66,7 +66,7 @@ Estrutura: **O que aconteceu (com empatia) → Próximo passo simples e objetivo
 | **Arte pendente (`≤ 5 dias`)** | `Estamos aguardando sua arte` | `"[Nome]" começa em [X] dias. Envie seu arquivo para aprovarmos a tempo.` | `[N] campanhas começam logo. Envie as artes para aprovarmos a tempo.` | `Enviar arte` / `Ir para Meus Anúncios` |
 | **Arte aprovada** | `Boas notícias: arte aprovada` | `Tudo certo com "[Nome]"! Sua campanha estreia nas telas em [DD/MM].` | `Suas [N] artes foram aprovadas e já estão prontas para as telas.` | `Ver campanha` / `Ir para Meus Anúncios` |
 | **Começo de campanha (`3 dias`)** | `Falta pouco para ir ao ar` | `"[Nome]" começa em 3 dias nos pontos onde seus clientes passam.` | `[N] campanhas suas começam em 3 dias. Tudo pronto para estrear.` | `Acompanhar` / `Ir para Meus Anúncios` |
-| **Fim próximo + Renovação** | `Mantenha sua marca nas telas` | `"[Nome]" termina em [X] dias. Renove para continuar nas telas do bairro.` | `[N] campanhas estão perto do fim. Renove para seguir nos mesmos pontos.` | `Renovar agora` / `Ir para Meus Anúncios` |
+| **Fim próximo + Renovação** | `Mantenha sua campanha no ar` | `"[Nome]" termina em [X] dias. Renove para continuar no ar.` | `[N] campanhas estão perto do fim. Renove para continuarem no ar.` | `Renovar agora` / `Ir para Meus Anúncios` |
 | **Marketing** | `Condição especial para sua marca` | `Use o cupom [CUPOM] até [DD/MM] e garanta [X]% OFF na sua próxima ação.` | — *(sempre única)* | `Aproveitar cupom` / `Ver oferta` |
 
 ---
