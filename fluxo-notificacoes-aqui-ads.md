@@ -38,8 +38,11 @@ As notificações são divididas em **Exigem Ação** vs. **Informativas**, orde
 4. **Resolução Automática ("Por Fora"):**
    - Se um **pagamento pendente ou não aprovado** for pago por outro caminho e o back-end confirmar o retorno, a notificação é **encerrada e removida** (não aparece mais no toast nem como pendência).
    - Notificações informativas (ex.: *Arte aprovada*, *Início de campanha*) permanecem na aba lateral com contexto, data e botão de acesso.
-5. **Escalonamento Temporal (`≤ 5 dias` para o início):**
-   - Qualquer pendência de **pagamento** ou **envio/aprovação de arte** para uma campanha que começa em **até 5 dias** escala automaticamente para **Crítico**.
+5. **Regra de Disparo e Escalonamento Temporal:**
+   - **Pagamentos:** Boleto (`5 dias antes`), Cartão (`3 dias antes`), Pix (`48h antes`). Se faltar **até 5 dias** para o início, pendência de pagamento escala para **Crítico**.
+   - **Arte:** pendência de envio/aprovação dispara **7 dias antes** do início (e escala para **Crítico** se faltar `≤ 5 dias`).
+   - **Edge Case 1 — Começo de campanha imediato (`< 3 dias` ou retroativo):** se o comercial aprovar uma campanha para começar **amanhã, hoje ou que já deveria ter começado** (`days_to_start < 3`), a notificação de início dispara **imediatamente na aprovação** (sem depender do cron de 3 dias), ajustando o texto dinamicamente (`"vai ao ar amanhã"` / `"já está indo ao ar hoje"`).
+   - **Edge Case 2 — Pagamento + Arte aprovados (independente da janela de datas):** sempre que **ambos** (`pagamento === aprovado` **E** `arte === aprovada`) estiverem concluídos, a confirmação (*"Tudo certo com '[Nome]'! Sua campanha vai ao ar em [DD/MM]"*) **deve aparecer imediatamente na aba lateral**, mesmo que a campanha esteja fora das janelas de 3/5/7 dias (ex.: daqui a 20 dias).
 6. **Compilação vs. Individualidade (Roteamento de Botão):**
    - **1 campanha afetada:** exibe o nome da campanha e o botão direciona para o **detalhamento da campanha** (`/meus-anuncios/:id`).
    - **2+ campanhas no mesmo status:** exibe de forma **compilada** (ex.: *"3 campanhas aguardando pagamento"*) e o botão redireciona para **Meus Anúncios** (`/meus-anuncios`).
