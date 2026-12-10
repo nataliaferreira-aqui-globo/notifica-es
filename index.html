@@ -169,7 +169,7 @@
 
     <!-- 5. SHARED RIGHT DRAWER (Notifications OR Andreia Assistant) -->
     <aside id="right-drawer"
-      class="hidden fixed inset-0 z-50 md:static md:inset-auto md:z-30 md:w-[390px] lg:w-[410px] shrink-0 bg-white border-l border-slate-200 flex flex-col h-[100dvh] md:h-screen md:sticky md:top-0 shadow-2xl md:shadow-none">
+      class="hidden fixed inset-0 z-50 lg:static lg:inset-auto lg:z-30 lg:w-[390px] xl:w-[410px] shrink-0 bg-white border-l border-slate-200 flex flex-col h-[100dvh] lg:h-screen lg:sticky lg:top-0 shadow-2xl lg:shadow-none">
       <!-- Populated dynamically by JS -->
     </aside>
 
@@ -481,10 +481,14 @@
       const iconColor = isCrit ? 'text-[#DC2626]' : 'text-[#D97706]';
       const ctaBtnClass = 'bg-[#18181B] hover:bg-[#27272A] text-white';
 
+      // Quando a aba lateral está aberta em telas menores (< 2xl), aplica o mesmo layout mobile no toast
+      const mobileBp = state.activeDrawer ? '2xl:hidden' : 'lg:hidden';
+      const desktopBp = state.activeDrawer ? 'hidden 2xl:flex' : 'hidden lg:flex';
+
       container.innerHTML = `
         <div class="${barBg} px-4 sm:px-6 py-2.5">
-          <!-- MOBILE & TABLET CONTAINER (< lg): 3 blocos estruturados (Header -> Body -> Actions) -->
-          <div class="flex flex-col gap-2.5 lg:hidden">
+          <!-- MOBILE & TABLET CONTAINER (< lg, ou < 2xl quando aba lateral aberta): 3 blocos estruturados -->
+          <div class="flex flex-col gap-2.5 ${mobileBp}">
             <!-- Container 1: Ícone + Título + Paginação -->
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
@@ -525,8 +529,8 @@
             </div>
           </div>
 
-          <!-- DESKTOP CONTAINER (lg+): Exatamente conforme proposta do UX Designer (até 1240px centralizado, texto em 1 linha sem quebrar) -->
-          <div class="hidden lg:flex items-center justify-between gap-4 max-w-[1240px] mx-auto">
+          <!-- DESKTOP CONTAINER: Exatamente conforme proposta do UX Designer (até 1240px centralizado, texto em 1 linha sem quebrar) -->
+          <div class="${desktopBp} items-center justify-between gap-4 max-w-[1240px] mx-auto">
             <div class="flex-1 flex items-center justify-center gap-4 xl:gap-6 min-w-0">
               ${total > 1 ? `
                 <div class="flex items-center gap-1 text-xs font-semibold text-[#18181B] shrink-0 select-none">
@@ -860,14 +864,17 @@
     // ==============================
     function toggleDrawer(target) {
       state.activeDrawer = state.activeDrawer === target ? null : target;
+      renderTopSlot();
       renderDrawer();
     }
     function openDrawer(target) {
       state.activeDrawer = target;
+      renderTopSlot();
       renderDrawer();
     }
     function closeDrawer() {
       state.activeDrawer = null;
+      renderTopSlot();
       renderDrawer();
     }
     function setStatusFilter(status) {
