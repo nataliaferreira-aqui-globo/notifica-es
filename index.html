@@ -344,8 +344,9 @@
       list.push({
         id: 'camp-renew',
         group: 'Informações',
-        classification: 'action',
+        classification: 'info',
         urgency: 'medium',
+        toastCritical: true,
         title: 'Mantenha sua campanha no ar',
         body: state.compiled
           ? '2 campanhas estão perto do fim. Renove para continuarem no ar.'
@@ -353,7 +354,7 @@
         cta: state.compiled ? 'Ir para Meus Anúncios' : 'Renovar agora',
         route: state.compiled ? '/meus-anuncios?filtro=renovacao' : '/meus-anuncios/camp-107/renovar',
         time: 'Hoje, 08:30',
-        showInToast: false,
+        showInToast: true,
       });
 
       // 4. Promoções / Marketing (Módulo configurável com flag Prioritária)
@@ -473,7 +474,7 @@
 
       const current = toastItems[state.toastIndex];
       const total = toastItems.length;
-      const isCrit = current.urgency === 'critical';
+      const isCrit = current.urgency === 'critical' || current.toastCritical === true;
 
       // Proposta exata do UX Designer: barra neutra #F4F4F5, texto #18181B/#3F3F46, botões rounded-lg, apenas ícone vermelho nas críticas
       const barBg = 'bg-[#F4F4F5] border-b border-[#E4E4E7] text-[#18181B]';

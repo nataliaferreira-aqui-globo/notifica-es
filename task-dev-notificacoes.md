@@ -37,7 +37,8 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
     - `-2 dias`: `"[Nome da campanha]" começa em 2 dias nos pontos onde seus clientes passam.`
     - `-1 dia`: `"[Nome da campanha]" começa amanhã nos pontos onde seus clientes passam.`
     - `0 dias / imediato`: `Boas notícias: "[Nome da campanha]" vai ao ar hoje!`
-- **Fim próximo + Renovação:** job diário dispara **3 dias antes do fim da campanha** (`end_date - 3 dias`) → apenas aba lateral.
+- **Fim próximo + Renovação:** job diário dispara **3 dias antes do fim da campanha** (`end_date - 3 dias`).
+  - **Regra de exibição (estímulo de venda):** entra como **crítica no Toast** (`show_in_toast = true`), mas na aba lateral permanece em **`Outras notificações`** (não entra em `Requer atenção`).
 - **Promoções (Módulo de Marketing):**
   - Entidade configurável (`title`, `body`, `cta_label`, `cta_url`, `starts_at`, `ends_at`, `prioritaria: boolean`).
   - `prioritaria === true`: entra no toast (abaixo de críticas operacionais).

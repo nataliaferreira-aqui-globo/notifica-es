@@ -16,7 +16,7 @@ As notificações são divididas em **Exigem Ação** vs. **Informativas**, orde
 | **Arte** | Arte reprovada | Exige Ação | **Crítico** (imediata) | 🔴 Vermelho (`danger`) + Ícone erro |
 | **Pagamentos** | Pagamento pendente (Pix/boleto/cartão não pago) | Exige Ação | **Alta** *(sobe para 🔴 Crítico se `≤ 5 dias` para o início)* | 🟠 Âmbar (`warning`) + Ícone relógio |
 | **Arte** | Envio/Aprovação de arte pendente | Exige Ação | **Alta** *(sobe para 🔴 Crítico se `≤ 5 dias` para o início)* | 🟠 Âmbar (`warning`) + Ícone upload |
-| **Campanha** | Fim próximo + chamada para renovação | Exige Ação *(suave)* | **Média** | 🔵 Azul (`info`) + Ícone calendário |
+| **Campanha** | Fim próximo + chamada para renovação (`3 dias antes`) | Informativa / Venda | **Crítica no Toast** *(na aba lateral fica em `Outras notificações`)* | 🔵 Azul (`info`) + Ícone calendário |
 | **Campanha** | Início próximo (`3 dias antes`) | Informativa | **Média / Baixa** | 🟢 Verde (`success`) ou Azul (`info`) |
 | **Arte** | Arte aprovada | Informativa | **Baixa** | 🟢 Verde (`success`) + Ícone check |
 | **Marketing** | Cupom / Campanha sazonal (módulo configurável) | Informativa | **Baixa** *(sobe para 🟠 Alta se marcada como `Prioritária`)* | 🟣 Neutro/Roxo sutil + Ícone tag |
