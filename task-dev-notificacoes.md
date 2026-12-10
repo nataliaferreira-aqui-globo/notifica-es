@@ -50,6 +50,11 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
      - Hoje / imediato (`days_to_start <= 0`): `Boas notícias: "[Nome da campanha]" já está indo ao ar!`
 2. **Pagamento + Arte aprovados (independente da janela de datas):**
    - *SE* `pagamento === aprovado` **E** `arte === aprovada`, *ENTÃO* exibir a confirmação (`Tudo certo com "[Nome da campanha]"! Sua campanha vai ao ar em [DD/MM].`) **imediatamente na aba lateral**, mesmo que a campanha esteja fora das janelas de 3/5/7 dias (ex.: início daqui a 20 dias).
+3. **Troca de Arte após Aprovação (Reset do Ciclo de Arte):**
+   - *SE* a campanha já estava com tudo aprovado e o usuário **solicitar/subir uma nova arte** (ex.: faltando 2 dias para iniciar), o status da arte volta para o fluxo de aprovação e **todas as regras de arte se reaplicam do zero**:
+     - A notificação de **`Começo de campanha`** é **suspensa/ocultada** imediatamente (pois `arte !== aprovada`).
+     - Se faltar `≤ 5 dias` para o início, pendência ou reprovação da nova arte entra como **Crítico** (no toast).
+     - Assim que a nova arte for **aprovada** (e `pagamento === aprovado`), dispara novamente `Boas notícias: arte aprovada` e **reabilita** o `Começo de campanha` com a contagem regressiva do dia atual.
 3. **Agrupamento (1 vs. 2+ campanhas no mesmo status):**
    - `count === 1`: retorna `campaign_id` e `campaign_name`; CTA navega direto para `/meus-anuncios/:id`.
    - `count >= 2`: retorna payload compilado com `count`; CTA navega para `/meus-anuncios` (com filtro aplicado).
