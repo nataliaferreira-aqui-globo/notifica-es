@@ -475,100 +475,96 @@
       const total = toastItems.length;
       const isCrit = current.urgency === 'critical';
 
-      // Cores normais do DS: superfície neutra, apenas o ícone vermelho nas críticas e botão secundário (slate-900)
-      const barBg = 'bg-surface-subtle border-b border-slate-200 text-slate-900';
-      const iconColor = isCrit ? 'text-feedback-danger' : 'text-feedback-warning';
-      const linkColor = 'text-slate-600 hover:text-slate-900';
-      const ctaBtnClass = 'bg-slate-900 hover:bg-slate-800 text-white';
+      // Proposta exata do UX Designer: barra neutra #F4F4F5, texto #18181B/#3F3F46, botões rounded-lg, apenas ícone vermelho nas críticas
+      const barBg = 'bg-[#F4F4F5] border-b border-[#E4E4E7] text-[#18181B]';
+      const iconColor = isCrit ? 'text-[#DC2626]' : 'text-[#D97706]';
+      const ctaBtnClass = 'bg-[#18181B] hover:bg-[#27272A] text-white';
 
       container.innerHTML = `
-        <div class="${barBg} px-3.5 sm:px-5 py-2.5 lg:py-2">
+        <div class="${barBg} px-4 sm:px-6 py-2.5">
           <!-- MOBILE & TABLET CONTAINER (< lg): 3 blocos estruturados (Header -> Body -> Actions) -->
-          <div class="flex flex-col gap-2 lg:hidden">
+          <div class="flex flex-col gap-2.5 lg:hidden">
             <!-- Container 1: Ícone + Título + Paginação -->
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="${iconColor} shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
                 </span>
-                <strong class="text-[13px] font-semibold text-slate-900 leading-snug break-words">${current.title}</strong>
+                <strong class="text-[13px] font-semibold text-[#18181B] leading-snug break-words">${current.title}</strong>
               </div>
               ${total > 1 ? `
-                <div class="flex items-center gap-1 text-[11px] font-semibold text-slate-700 shrink-0 bg-white/70 border border-black/10 rounded-full px-1.5 py-0.5 select-none">
-                  <button onclick="stepToast(-1)" title="Anterior" class="w-5 h-5 rounded-full hover:bg-black/5 flex items-center justify-center">‹</button>
+                <div class="flex items-center gap-1 text-[11px] font-semibold text-[#18181B] shrink-0 bg-white border border-[#D4D4D8] rounded-lg px-1.5 py-0.5 select-none">
+                  <button onclick="stepToast(-1)" title="Anterior" class="w-5 h-5 rounded hover:bg-black/5 flex items-center justify-center">‹</button>
                   <span class="tabular-nums px-0.5">${state.toastIndex + 1}/${total}</span>
-                  <button onclick="stepToast(1)" title="Próxima" class="w-5 h-5 rounded-full hover:bg-black/5 flex items-center justify-center">›</button>
+                  <button onclick="stepToast(1)" title="Próxima" class="w-5 h-5 rounded hover:bg-black/5 flex items-center justify-center">›</button>
                 </div>
               ` : ''}
             </div>
 
             <!-- Container 2: Mensagem alinhada à esquerda com quebra natural -->
-            <p class="text-xs leading-relaxed text-slate-700 break-words">
+            <p class="text-xs leading-relaxed text-[#3F3F46] break-words">
               ${current.body}
             </p>
 
             <!-- Container 3: Barra de ações com divisor sutil -->
-            <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200">
-              <button onclick="dismissToast()" class="text-xs font-medium text-slate-500 hover:text-slate-900 underline py-1">
+            <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#E4E4E7]">
+              <button onclick="dismissToast()" class="text-xs font-normal text-[#52525B] hover:text-[#18181B] underline py-1">
                 Fechar
               </button>
               <div class="flex items-center gap-2">
                 <button onclick="openDrawer('notifications')"
-                  class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 transition whitespace-nowrap">
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-[#FAFAFA] text-[#18181B] border border-[#D4D4D8] transition whitespace-nowrap">
                   Ver todas
                 </button>
                 <button onclick="handleAction('${current.id}', '${current.route}')"
-                  class="px-4 py-1.5 rounded-full text-xs font-semibold shadow-sm transition whitespace-nowrap ${ctaBtnClass}">
+                  class="px-4 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${ctaBtnClass}">
                   ${current.cta}
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- DESKTOP CONTAINER (lg+): Proposta UX Designer (grupo até 1240px centralizado, 24px entre blocos + Fechar à direita) -->
+          <!-- DESKTOP CONTAINER (lg+): Exatamente conforme proposta do UX Designer (até 1240px centralizado, 24px entre blocos) -->
           <div class="hidden lg:flex items-center justify-between gap-6 max-w-[1240px] mx-auto">
-            <!-- Spacer esquerdo para manter o grupo centralizado visualmente -->
             <div class="w-10 shrink-0" aria-hidden="true"></div>
 
-            <!-- Grupo centralizado: Paginação + Ícone/Texto + Botões (gap-6 = 24px) -->
             <div class="flex items-center justify-center gap-6 min-w-0">
               ${total > 1 ? `
-                <div class="flex items-center gap-1 text-xs font-medium text-slate-700 shrink-0 select-none">
-                  <button onclick="stepToast(-1)" title="Anterior" class="w-6 h-6 rounded hover:bg-black/5 flex items-center justify-center text-slate-600">
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-[#18181B] shrink-0 select-none">
+                  <button onclick="stepToast(-1)" title="Anterior" class="w-5 h-5 rounded hover:bg-black/5 flex items-center justify-center text-[#52525B] hover:text-[#18181B]">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
                   </button>
-                  <span class="tabular-nums text-[11px] font-semibold">${state.toastIndex + 1} / ${total}</span>
-                  <button onclick="stepToast(1)" title="Próxima" class="w-6 h-6 rounded hover:bg-black/5 flex items-center justify-center text-slate-600">
+                  <span class="tabular-nums text-xs font-semibold">${state.toastIndex + 1} / ${total}</span>
+                  <button onclick="stepToast(1)" title="Próxima" class="w-5 h-5 rounded hover:bg-black/5 flex items-center justify-center text-[#52525B] hover:text-[#18181B]">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
                   </button>
                 </div>
               ` : ''}
 
-              <div class="flex items-center gap-2.5 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
                 <span class="${iconColor} shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
                 </span>
-                <p class="text-[13px] leading-snug text-slate-800 min-w-0 break-words">
-                  <strong class="font-semibold text-slate-900">${current.title}</strong>
-                  <span class="text-slate-500 mx-1">—</span>
+                <p class="text-[13px] leading-snug text-[#3F3F46] min-w-0 break-words">
+                  <strong class="font-semibold text-[#18181B]">${current.title}</strong>
+                  <span class="mx-1 text-[#71717A]">—</span>
                   <span>${current.body}</span>
                 </p>
               </div>
 
               <div class="flex items-center gap-2.5 shrink-0">
                 <button onclick="openDrawer('notifications')"
-                  class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 transition whitespace-nowrap">
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-[#FAFAFA] text-[#18181B] border border-[#D4D4D8] transition whitespace-nowrap">
                   Ver todas
                 </button>
                 <button onclick="handleAction('${current.id}', '${current.route}')"
-                  class="px-4 py-1.5 rounded-full text-xs font-semibold shadow-sm transition whitespace-nowrap ${ctaBtnClass}">
+                  class="px-4 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${ctaBtnClass}">
                   ${current.cta}
                 </button>
               </div>
             </div>
 
-            <!-- Fechar à direita -->
-            <button onclick="dismissToast()" class="text-xs font-medium text-slate-500 hover:text-slate-900 underline whitespace-nowrap shrink-0">
+            <button onclick="dismissToast()" class="text-xs font-normal text-[#52525B] hover:text-[#18181B] underline whitespace-nowrap shrink-0">
               Fechar
             </button>
           </div>
