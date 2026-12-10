@@ -17,49 +17,57 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
 
 ### 1.1 Máquina de Estados da Notificação
 - `active`: visível na aba lateral e elegível ao toast (se prioritária/crítica).
-- `dismissed_toast`: usuário clicou em `Fechar` no toast; grava `toast_dismissed_at` para respeitar a janela de cooldown `X`. Continua visível na aba lateral.
-- `resolved`: pendência concluída (via CTA ou "por fora"). **Regra:** se **pagamento pendente ou não aprovado** for pago e confirmado no back-end, a notificação é encerrada e removida da listagem.
-- `read` / `unread`: controle de leitura individual e em lote (`Marcar lidas`) na aba lateral.
+- `dismissed_toast`: usuário clicou em `Fechar` no toast; grava `toast_dismissed_at` para respeitar a janela de cooldown `X`. Continua visível na aba lateral. **Quebra de cooldown:** se surgir uma **nova notificação crítica operacional** durante o cooldown `X`, o toast deve reaparecer imediatamente.
+- `resolved`: pendência concluída (via CTA ou "por fora") ou campanha encerrada/cancelada. **Regras de encerramento automático:**
+  - Se **pagamento pendente ou não aprovado** for pago e confirmado no back-end, a notificação é encerrada e removida da listagem.
+  - Se a campanha for **cancelada** (usuário, comercial ou Pix/Boleto expirado), **finalizada** (`end_date < hoje`) ou **já renovada**, encerrar e remover alertas operacionais e o toast de renovação daquela campanha.
+- `read` / `unread`: controle de leitura (`Marcar lidas` em lote ou clique no card).
 
-### 1.2 Janelas de Disparo & Escalonamento (Cron + Webhooks)
+### 1.2 Janelas de Disparo, Ordem no Toast & Escalonamento (Cron + Webhooks)
+> **Timezone & Idempotência:** Todos os cálculos de `days_to_start` e `end_date` devem usar o fuso **`America/Sao_Paulo`**, com chave única de idempotência (`campaign_id + type + reference_date`) para evitar duplicidade em reprocessamentos do cron.
+> **Ordem estrita no Toast:** `1º Críticas Operacionais` (Pagamento não aprovado → Arte reprovada → Pagamento/Arte pendente `≤ 5d`) → `2º Renovação (3d antes do fim)` → `3º Marketing Prioritário`.
+
 - **Pagamento não aprovado:** disparo imediato via webhook (`payment.failed`) → Prioridade **Alta / Crítica** (entra no toast).
-- **Pagamento pendente:**
-  - **Boleto:** dispara **5 dias antes** do início da campanha.
-  - **Cartão:** dispara **3 dias antes** do início da campanha.
-  - **Pix:** dispara **48h antes** do início da campanha.
+- **Pagamento pendente (condição `<= janela` para cobrir campanhas criadas já dentro do prazo):**
+  - **Boleto:** dispara quando `days_to_start <= 5 dias`.
+  - **Cartão:** dispara quando `days_to_start <= 3 dias`.
+  - **Pix:** dispara quando `hours_to_start <= 48h`.
   - *Escalonamento:* qualquer pagamento pendente com `days_to_start <= 5` sobe para **Crítico** (topo do toast).
 - **Arte reprovada:** disparo imediato via webhook (`creative.rejected`) → **Crítico** (entra no toast).
-- **Arte pendente:** dispara **7 dias antes** do início da campanha (escala para **Crítico** se `days_to_start <= 5`).
+- **Arte pendente:** dispara quando `days_to_start <= 7 dias` (escala para **Crítico** se `days_to_start <= 5`).
 - **Começo de campanha (Pré-condição + Contagem Regressiva Diária):**
   - **Trava de coerência:** **SÓ dispara/aparece** se `pagamento === aprovado` **E** `arte === aprovada`. Se houver pendência de pagamento ou arte, não exibir "começo de campanha" (evita contradição com os alertas de pendência).
-  - **Atualização diária:** começa **3 dias antes** e atualiza a cada dia até o início:
+  - **Atualização diária:** começa **3 dias antes** (`days_to_start <= 3`) e atualiza a cada dia até o início:
     - `-3 dias`: `"[Nome da campanha]" começa em 3 dias. Tudo pronto para ir ao ar!`
     - `-2 dias`: `"[Nome da campanha]" começa em 2 dias. Tudo pronto para ir ao ar!`
     - `-1 dia`: `"[Nome da campanha]" começa amanhã. Tudo pronto para ir ao ar!`
     - `0 dias / imediato`: `Boas notícias: "[Nome da campanha]" vai ao ar hoje!`
-- **Fim próximo + Renovação:** job diário dispara **3 dias antes do fim da campanha** (`end_date - 3 dias`).
-  - **Regra de exibição (estímulo de venda):** entra como **crítica no Toast** (`show_in_toast = true`), mas na aba lateral permanece em **`Outras notificações`** (não entra em `Requer atenção`).
+    - *Compilação (`2+` campanhas com datas diferentes):* `[N] campanhas suas estão prestes a ir ao ar.`
+- **Fim próximo + Renovação:** job diário dispara quando `days_to_end <= 3 dias` (enquanto `end_date >= hoje` e não renovada).
+  - **Regra de exibição (estímulo de venda):** entra no Toast abaixo das críticas operacionais (`show_in_toast = true`), mas na aba lateral permanece em **`Outras notificações`** (não entra em `Requer atenção`).
 - **Promoções (Módulo de Marketing):**
   - Entidade configurável (`title`, `body`, `cta_label`, `cta_url`, `starts_at`, `ends_at`, `prioritaria: boolean`).
-  - `prioritaria === true`: entra no toast (abaixo de críticas operacionais).
+  - `prioritaria === true`: entra no toast (abaixo de críticas operacionais e renovação).
   - `prioritaria === false`: apenas aba lateral.
 
 ### 1.3 Edge Cases Obrigatórios (Back-end)
 1. **Começo de campanha imediato (`days_to_start < 3` ou retroativo):**
-   - *SE* o comercial aprovar uma campanha para começar **amanhã, hoje ou que já deveria ter começado** (`start_date <= hoje + 2 dias`), *ENTÃO* disparar a notificação de início **imediatamente no evento de aprovação** (sem esperar o cron de 3 dias antes), com copy dinâmica:
+   - *SE* o comercial aprovar uma campanha para começar **amanhã, hoje ou que já deveria ter começado** (`start_date <= hoje + 2 dias`) e `pagamento === aprovado && arte === aprovada`, *ENTÃO* disparar `Começo de campanha` **imediatamente na aprovação** (sem esperar o cron de 3 dias antes), com copy dinâmica:
      - Amanhã (`days_to_start === 1`): `"[Nome da campanha]" vai ao ar amanhã. Tudo pronto para começar!`
      - Hoje / imediato (`days_to_start <= 0`): `Boas notícias: "[Nome da campanha]" já está indo ao ar!`
-2. **Pagamento + Arte aprovados (independente da janela de datas):**
-   - *SE* `pagamento === aprovado` **E** `arte === aprovada`, *ENTÃO* exibir a confirmação (`Tudo certo com "[Nome da campanha]"! Sua campanha vai ao ar em [DD/MM].`) **imediatamente na aba lateral**, mesmo que a campanha esteja fora das janelas de 3/5/7 dias (ex.: início daqui a 20 dias).
+2. **Pagamento + Arte aprovados (Precedência vs. Janela de datas):**
+   - *SE* `pagamento === aprovado` **E** `arte === aprovada`:
+     - Quando `days_to_start > 3`: exibir a confirmação (`Tudo certo com "[Nome da campanha]"! Sua campanha vai ao ar em [DD/MM].`) **imediatamente na aba lateral**, independente da janela de datas (ex.: início daqui a 20 dias).
+     - Quando `days_to_start <= 3`: exibir **apenas `Começo de campanha`** (evita duplicar com duas notificações quase idênticas no mesmo momento).
 3. **Troca de Arte após Aprovação (Reset do Ciclo de Arte):**
    - *SE* a campanha já estava com tudo aprovado e o usuário **solicitar/subir uma nova arte** (ex.: faltando 2 dias para iniciar), o status da arte volta para o fluxo de aprovação e **todas as regras de arte se reaplicam do zero**:
      - A notificação de **`Começo de campanha`** é **suspensa/ocultada** imediatamente (pois `arte !== aprovada`).
      - Se faltar `≤ 5 dias` para o início, pendência ou reprovação da nova arte entra como **Crítico** (no toast).
-     - Assim que a nova arte for **aprovada** (e `pagamento === aprovado`), dispara novamente `Boas notícias: arte aprovada` e **reabilita** o `Começo de campanha` com a contagem regressiva do dia atual.
-3. **Agrupamento (1 vs. 2+ campanhas no mesmo status):**
+     - Assim que a nova arte for **aprovada** (e `pagamento === aprovado`), dispara novamente `Boas notícias: arte aprovada` (ou `Começo de campanha` se `days_to_start <= 3`) com a contagem regressiva do dia atual.
+4. **Agrupamento (1 vs. 2+ campanhas no mesmo status):**
    - `count === 1`: retorna `campaign_id` e `campaign_name`; CTA navega direto para `/meus-anuncios/:id`.
    - `count >= 2`: retorna payload compilado com `count`; CTA navega para `/meus-anuncios` (com filtro aplicado).
-4. **Conta Administradora:**
+5. **Conta Administradora:**
    - *SE* `is_admin_impersonation === true`, *ENTÃO* não retornar/exibir toasts de cliente (a barra amarela de conta administradora permanece exclusiva no topo).
 
 ---
