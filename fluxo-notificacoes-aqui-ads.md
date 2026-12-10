@@ -87,6 +87,6 @@ Estrutura: **O que aconteceu (com empatia) → Próximo passo simples e objetivo
 ### Back-end
 - **Máquina de estados:** `active`, `dismissed_toast` (com timestamp para cooldown `X`), `resolved` (remoção imediata no retorno de pagamento) e `read`/`unread`.
 - **Gatilhos por evento:** webhooks/filas de `payment.failed`, `payment.pending`, `payment.approved` (encerra pendência), `creative.rejected`, `creative.approved`.
-- **Jobs temporais (Cron diário):** verificação de `start_date - 3 dias` (informativa), `start_date - 5 dias` (escalonamento para Crítico em pagamento/arte pendente) e `end_date - X dias` (renovação).
+- **Jobs temporais (Cron diário):** verificação de `start_date - 3 dias` (informativa, com contagem diária), `start_date - 5 dias` (escalonamento para Crítico em pagamento/arte pendente), `start_date - 7 dias` (arte pendente) e `end_date - 3 dias` (renovação).
 - **Lógica de agrupamento:** retornar payloads individuais quando `count === 1` e compilados quando `count >= 2` por tipo de status.
 - **Módulo de Marketing:** cadastro com `título`, `descrição`, `cta_label`, `cta_url`, `data_inicio`, `data_fim` e flag booleana `prioritaria`.
