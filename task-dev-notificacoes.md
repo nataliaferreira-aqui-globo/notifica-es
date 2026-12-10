@@ -101,7 +101,44 @@ Substituir a tela dedicada de notificações por um **Toast superior** (slot da 
 
 ---
 
-## 4. Critérios de Aceite (QA)
+## 4. Tagueamento / Analytics (Evento Único `click_button`)
+
+> **Trava de Governança:** Não criar novos nomes de eventos. Utilizar **exclusivamente** o evento existente **`click_button`**, diferenciando cada interação pelas propriedades abaixo.
+
+### Propriedades Padrão do `click_button`
+```json
+{
+  "button_name": "<nome visível ou identificador do botão>",
+  "action_description": "<descrição clara da ação executada>",
+  "surface": "top_toast | side_drawer | header",
+  "notification_category": "Pagamento | Arte | Promoções | Informações",
+  "notification_urgency": "critical | high | medium | low",
+  "is_compiled": false,
+  "campaign_count": 1,
+  "campaign_id": "camp-101",
+  "target_route": "/meus-anuncios/camp-101"
+}
+```
+*(Em cliques globais como sininho, filtros, fechar ou marcar todas como lidas, omitir os campos específicos de campanha).*
+
+### Mapa de Disparos `click_button`
+| Origem | `button_name` | `action_description` | Propriedades extras |
+| :--- | :--- | :--- | :--- |
+| **Header** | `Sino de notificações` | `Abrir ou alternar aba lateral de notificações` | `unread_count` |
+| **Toast** | `Paginação anterior / próxima` | `Navegar entre notificações prioritárias no toast` | `toast_index`, `toast_total` |
+| **Toast** | `Ver todas` | `Abrir aba lateral de notificações via toast` | `toast_total` |
+| **Toast** | `<CTA dinâmico>` *(ex: `Revisar pagamento`)* | `Clicar no botão de ação da notificação no toast` | `notification_category`, `is_compiled`, `campaign_id`, `target_route` |
+| **Toast** | `Fechar` | `Fechar toast e iniciar janela de cooldown` | `notification_category`, `toast_index` |
+| **Aba Lateral** | `Todas` / `Não lidas` | `Filtrar notificações por status de leitura` | `filter_value` |
+| **Aba Lateral** | `<Categoria>` *(ex: `Pagamento`)* | `Filtrar notificações por categoria` | `filter_value` |
+| **Aba Lateral** | `Marcar lidas` | `Marcar todas as notificações como lidas` | `unread_count` |
+| **Aba Lateral** | `Check de leitura` | `Alternar status de leitura individual da notificação` | `new_status` (`read` \| `unread`), `notification_category` |
+| **Aba Lateral** | `<CTA dinâmico>` *(ex: `Renovar agora`)* | `Clicar no botão de ação da notificação na aba lateral` | `notification_category`, `is_compiled`, `campaign_id`, `target_route` |
+| **Aba Lateral** | `Fechar aba lateral` | `Fechar aba lateral de notificações` | — |
+
+---
+
+## 5. Critérios de Aceite (QA)
 - **Dado** que estou logado como **Admin**, **quando** acesso a página de resultados, **então** vejo apenas a barra amarela de admin e nenhum toast de cliente.
 - **Dado** que fechei um toast crítico clicando em `Fechar`, **quando** recarrego a página dentro da janela de cooldown `X`, **então** o toast não reaparece; **quando** recarrego após `X`, **então** ele volta enquanto a pendência existir.
 - **Dado** que paguei uma campanha pendente diretamente em Meus Anúncios, **quando** retorno à plataforma, **então** a notificação de pagamento pendente/não aprovado não aparece mais no toast nem como pendência.
