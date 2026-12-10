@@ -482,9 +482,9 @@
       const ctaBtnClass = 'bg-slate-900 hover:bg-slate-800 text-white';
 
       container.innerHTML = `
-        <div class="${barBg} px-3.5 sm:px-5 py-2.5 md:py-2">
-          <!-- MOBILE CONTAINER (< md): 3 blocos estruturados (Header -> Body -> Actions) -->
-          <div class="flex flex-col gap-2 md:hidden">
+        <div class="${barBg} px-3.5 sm:px-5 py-2.5 lg:py-2">
+          <!-- MOBILE & TABLET CONTAINER (< lg): 3 blocos estruturados (Header -> Body -> Actions) -->
+          <div class="flex flex-col gap-2 lg:hidden">
             <!-- Container 1: Ícone + Título + Paginação -->
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
@@ -524,8 +524,8 @@
             </div>
           </div>
 
-          <!-- DESKTOP CONTAINER (md+): Barra única estilo Google Ads -->
-          <div class="hidden md:flex items-center justify-between gap-4">
+          <!-- DESKTOP CONTAINER (lg+): Barra única estilo Google Ads -->
+          <div class="hidden lg:flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
               ${total > 1 ? `
                 <div class="flex items-center gap-1 text-xs font-medium text-slate-700 shrink-0 select-none">
@@ -794,10 +794,10 @@
                     ${item.title}
                   </h4>
                   <div class="flex items-center gap-1 shrink-0">
-                    <span class="hidden sm:inline text-[11px] text-slate-400 whitespace-nowrap">${item.time}</span>
+                    <span class="hidden lg:inline text-[11px] text-slate-400 whitespace-nowrap">${item.time}</span>
                     <button onclick="event.stopPropagation(); toggleRead('${item.id}')"
                       title="${isRead ? 'Marcar como não lida' : 'Marcar como lida'}"
-                      class="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 w-6 h-6 rounded-full hover:bg-black/5 flex items-center justify-center ${isRead ? 'text-brand-primary' : 'text-slate-400 hover:text-brand-primary'} transition">
+                      class="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 w-6 h-6 rounded-full hover:bg-black/5 flex items-center justify-center ${isRead ? 'text-brand-primary' : 'text-slate-400 hover:text-brand-primary'} transition">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                     </button>
                   </div>
@@ -807,11 +807,11 @@
 
                 <div class="mt-3">
                   <button onclick="event.stopPropagation(); handleAction('${item.id}', '${item.route}')"
-                    class="w-full sm:w-auto justify-center px-4 py-2 sm:py-1.5 rounded-full text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white">
+                    class="w-full lg:w-auto justify-center px-4 py-2 lg:py-1.5 rounded-full text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white">
                     <span>${item.cta}</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
                   </button>
-                  <span class="block sm:hidden text-[11px] text-slate-400 mt-2">${item.time}</span>
+                  <span class="block lg:hidden text-[11px] text-slate-400 mt-2">${item.time}</span>
                 </div>
               </div>
             </div>
